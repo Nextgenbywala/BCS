@@ -4129,118 +4129,171 @@
         disDay = parseInt(parts[2]) || 1;
       }
 
+      const disMonthCode = `${disYear}-${String(disMonth).padStart(2, '0')}`;
+      const disDaysInMonth = new Date(disYear, disMonth, 0).getDate();
       const origPrincipalPaise = toPaise(loan.principalAmount || 0);
 
       // Target month setup
       const targetParts = effectiveMonthCode.split('-');
       const targetYear = parseInt(targetParts[0]);
       const targetMonth = parseInt(targetParts[1]);
-      const targetDaysInMonth = 30; // Rule 2: Following complete months always 30 interest days
+      const targetDaysInMonth = (disYear === targetYear && disMonth === targetMonth)
+        ? Math.max(1, disDaysInMonth - disDay + 1)
+        : 30;
 
-      // 1. Calculate Previous Period Interest (from loan date up to end of previous interest period)
-      let prevMonthInterestPaise = 0;
-      let prevTotalDays = 0;
-      let curY = disYear;
-      let curM = disMonth;
-
-      while (curY < targetYear || (curY === targetYear && curM < targetMonth)) {
-        if (curY === disYear && curM === disMonth) {
-          // Rule 1: First loan month - calculate daily from loan date (inclusive) to last day of that month
-          const calDaysInFirstMonth = new Date(disYear, disMonth, 0).getDate();
-          const accruedDaysFirstMonth = Math.max(1, calDaysInFirstMonth - disDay + 1);
-          const firstMonthInt = Math.round((origPrincipalPaise * (rate / 100) / 30) * accruedDaysFirstMonth);
-          prevMonthInterestPaise += firstMonthInt;
-          prevTotalDays += accruedDaysFirstMonth;
-        } else {
-          // Rule 2: Following complete months - exactly 30 interest days
-          const standardMonthInt = Math.round(origPrincipalPaise * (rate / 100));
-          prevMonthInterestPaise += standardMonthInt;
-          prevTotalDays += 30;
-        }
-
-        curM++;
-        if (curM > 12) {
-          curM = 1;
-          curY++;
-        }
-      }
-
-      // First month accrued days helper for UI display
-      const disDaysInMonth = new Date(disYear, disMonth, 0).getDate();
-      const disAccruedDays = prevTotalDays > 0 ? prevTotalDays : Math.max(1, disDaysInMonth - disDay + 1);
-
-      // Track repayments and day-by-day principal changes in target month
-      let totalInterestPaidPaise = 0;
-      let interestDebtPaise = prevMonthInterestPaise;
-      let paidEmiLog = [];
-      let balTrackerPaise = origPrincipalPaise;
-      let repayDayInTargetMonth = 30;
-
-      transactions.forEach(t => {
+      // Collect and sort all repayment / interest transactions for this loan chronologically
+      const loanTxList = [];
+      transactions.forEach((t, origIdx) => {
         const isMatch = (t.loanId === loan.id) || (t.memberId === loan.memberId && (!t.loanId || t.loanId === loan.id));
         const descMatch = (t.description || '').includes(`#${loan.id}`);
         if ((t.type === 'loan_repayment' || t.type === 'interest_payment') && (isMatch || descMatch)) {
-          let mCode = normalizeMonthCode(t.date);
-          const amtP = toPaise(t.amount || 0);
-          const toInt = Math.min(amtP, interestDebtPaise);
-          const toPrin = amtP - toInt;
-          interestDebtPaise -= toInt;
-          totalInterestPaidPaise += toInt;
-          balTrackerPaise -= toPrin;
-
-          const tDateParts = normalizeDateStr(t.date).split('-');
-          if (parseInt(tDateParts[0]) === targetYear && parseInt(tDateParts[1]) === targetMonth) {
-            repayDayInTargetMonth = parseInt(tDateParts[2]) || 30;
-          }
-
-          const stepMonthlyBase = Math.round(balTrackerPaise * (rate / 100));
-
-          paidEmiLog.push({
-            date: normalizeDateStr(t.date),
-            amount: fromPaise(amtP),
-            interestPaid: fromPaise(toInt),
-            principalPaid: fromPaise(toPrin),
-            remainingBalance: fromPaise(Math.max(0, balTrackerPaise)),
-            monthCode: mCode,
-            nextMonthInterest: fromPaise(stepMonthlyBase)
+          const normDate = normalizeDateStr(t.date);
+          const mCode = normalizeMonthCode(t.date);
+          loanTxList.push({
+            tx: t,
+            normDate,
+            mCode,
+            origIdx
           });
         }
       });
 
-      const finalBalPaise = Math.max(0, balTrackerPaise);
-      
-      // Calculate current-month interest using actual principal outstanding on each day
+      loanTxList.sort((a, b) => {
+        const dCmp = a.normDate.localeCompare(b.normDate);
+        if (dCmp !== 0) return dCmp;
+        const idCmp = String(a.tx.id || '').localeCompare(String(b.tx.id || ''));
+        if (idCmp !== 0) return idCmp;
+        return a.origIdx - b.origIdx;
+      });
+
+      // Helper to allocate FIFO across unpaid past-month interest buckets
+      let unpaidMonthCharges = [];
+      const deductUnpaidInterestBuckets = (paidPaise) => {
+        let rem = paidPaise;
+        for (let i = 0; i < unpaidMonthCharges.length && rem > 0; i++) {
+          const bucket = unpaidMonthCharges[i];
+          if (bucket.remainingPaise > 0) {
+            const used = Math.min(rem, bucket.remainingPaise);
+            bucket.remainingPaise -= used;
+            rem -= used;
+          }
+        }
+      };
+
+      // Chronological month-by-month simulation from disbursal month up to effectiveMonthCode
+      let prevMonthInterestPaise = 0;
+      let prevTotalDays = 0;
+      let totalInterestPaidPaise = 0;
+      let thisMonthInterestPaidPaise = 0;
+      let interestDebtPaise = 0;
+      let balTrackerPaise = origPrincipalPaise;
+      let paidEmiLog = [];
       let targetMonthInterestPaise = 0;
-      if (disYear === targetYear && disMonth === targetMonth) {
-        // Disbursed in the current month itself
-        const calDaysInFirstMonth = new Date(disYear, disMonth, 0).getDate();
-        const accruedDaysFirstMonth = Math.max(1, calDaysInFirstMonth - disDay + 1);
-        targetMonthInterestPaise = Math.round((finalBalPaise * (rate / 100) / 30) * accruedDaysFirstMonth);
-      } else {
-        // Following month - 30 standard days
-        if (repayDayInTargetMonth >= 30) {
-          targetMonthInterestPaise = Math.round(finalBalPaise * (rate / 100));
-        } else {
-          const preDays = Math.min(30, repayDayInTargetMonth);
-          const postDays = Math.max(0, 30 - preDays);
-          const preInterest = (origPrincipalPaise * (rate / 100) / 30) * preDays;
-          const postInterest = (finalBalPaise * (rate / 100) / 30) * postDays;
-          targetMonthInterestPaise = Math.round(preInterest + postInterest);
+
+      if (effectiveMonthCode >= disMonthCode) {
+        let curY = disYear;
+        let curM = disMonth;
+
+        while (curY < targetYear || (curY === targetYear && curM <= targetMonth)) {
+          const curMonthCode = `${curY}-${String(curM).padStart(2, '0')}`;
+          const isFirstMonth = (curY === disYear && curM === disMonth);
+          const isTargetMonth = (curY === targetYear && curM === targetMonth);
+
+          const startDay = isFirstMonth ? disDay : 1;
+          const endDay = isFirstMonth ? new Date(disYear, disMonth, 0).getDate() : 30;
+
+          // Transactions occurring in this month (first month also includes any edge tx dated <= disMonthCode)
+          const monthTxs = loanTxList.filter(item =>
+            isFirstMonth ? (item.mCode <= curMonthCode) : (item.mCode === curMonthCode)
+          );
+
+          let cursorDay = startDay;
+          let monthAccruedFloat = 0;
+
+          monthTxs.forEach(item => {
+            const t = item.tx;
+            const tDateParts = item.normDate.split('-');
+            const rawDay = parseInt(tDateParts[2]) || endDay;
+            const effectiveDay = Math.min(endDay, Math.max(startDay, rawDay));
+
+            // Accrue daily interest on running balance before applying this repayment
+            if (effectiveDay >= cursorDay) {
+              const segDays = effectiveDay - cursorDay + 1;
+              monthAccruedFloat += (balTrackerPaise * (rate / 100) / 30) * segDays;
+              cursorDay = effectiveDay + 1;
+            }
+
+            // Allocate payment ONLY against interest already due from COMPLETED previous months
+            const amtP = toPaise(t.amount || 0);
+            const toInt = Math.min(amtP, interestDebtPaise);
+            const toPrin = amtP - toInt;
+            interestDebtPaise -= toInt;
+            deductUnpaidInterestBuckets(toInt);
+            totalInterestPaidPaise += toInt;
+            if (isTargetMonth) {
+              thisMonthInterestPaidPaise += toInt;
+            }
+            balTrackerPaise -= toPrin;
+
+            const stepMonthlyBase = Math.round(Math.max(0, balTrackerPaise) * (rate / 100));
+
+            paidEmiLog.push({
+              date: item.normDate,
+              amount: fromPaise(amtP),
+              interestPaid: fromPaise(toInt),
+              principalPaid: fromPaise(toPrin),
+              remainingBalance: fromPaise(Math.max(0, balTrackerPaise)),
+              monthCode: item.mCode,
+              nextMonthInterest: fromPaise(stepMonthlyBase)
+            });
+          });
+
+          // Accrue remaining days of this month on updated running balance
+          if (cursorDay <= endDay) {
+            const remDays = endDay - cursorDay + 1;
+            monthAccruedFloat += (Math.max(0, balTrackerPaise) * (rate / 100) / 30) * remDays;
+          }
+
+          const monthAccruedIntPaise = Math.round(monthAccruedFloat);
+
+          if (!isTargetMonth) {
+            // Completed month rolls over into previous-period interest due for subsequent months
+            prevMonthInterestPaise += monthAccruedIntPaise;
+            interestDebtPaise += monthAccruedIntPaise;
+            if (monthAccruedIntPaise > 0) {
+              unpaidMonthCharges.push({ monthCode: curMonthCode, remainingPaise: monthAccruedIntPaise });
+            }
+            prevTotalDays += Math.max(1, endDay - startDay + 1);
+          } else {
+            // Target month accruing interest (payable next month)
+            targetMonthInterestPaise = monthAccruedIntPaise;
+          }
+
+          curM++;
+          if (curM > 12) {
+            curM = 1;
+            curY++;
+          }
         }
       }
+
+      // First month / previous accrued days helper for UI display
+      const disAccruedDays = prevTotalDays > 0 ? prevTotalDays : Math.max(1, disDaysInMonth - disDay + 1);
+      const finalBalPaise = Math.max(0, balTrackerPaise);
 
       // Next month estimated interest forecast (Rule 6):
       const nextMonthInterestPaise = Math.round(finalBalPaise * (rate / 100));
       const pendingInterestPaise = Math.max(0, interestDebtPaise);
-      const isThisMonthEmiPaid = totalInterestPaidPaise >= prevMonthInterestPaise && prevMonthInterestPaise > 0;
+      const unpaidMonthsCount = unpaidMonthCharges.filter(b => b.remainingPaise > 0).length;
+      const isThisMonthEmiPaid = prevMonthInterestPaise > 0 && pendingInterestPaise === 0;
 
       return {
         monthlyInterest: fromPaise(targetMonthInterestPaise),
         previousPeriodInterest: fromPaise(prevMonthInterestPaise),
-        thisMonthInterestPaid: fromPaise(totalInterestPaidPaise),
+        thisMonthInterestPaid: fromPaise(thisMonthInterestPaidPaise),
         nextMonthInterest: fromPaise(nextMonthInterestPaise),
         pendingInterest: fromPaise(pendingInterestPaise),
-        unpaidMonths: pendingInterestPaise > 0 ? 1 : 0,
+        unpaidMonths: unpaidMonthsCount,
         isThisMonthEmiPaid,
         currentBalance: fromPaise(finalBalPaise),
         totalDueWithInterest: fromPaise(finalBalPaise + pendingInterestPaise),
@@ -4251,7 +4304,7 @@
         totalPaidCount: paidEmiLog.length,
         disAccruedDays,
         disDaysInMonth,
-        targetDaysInMonth: 30
+        targetDaysInMonth
       };
     }
 
