@@ -2530,6 +2530,8 @@
         date: todayStr,
         type: 'other_income',
         amount: curShareVal,
+        memberId: m.id,
+        shareId: sh.id,
         memberName: m.name,
         paymentMode: 'Bank 1',
         description: `બાકી શેર પ્રમાણપત્ર ${sh.shareNumber} ની ચૂકવણી જમા`
@@ -2750,6 +2752,12 @@
       return mode;
     }
 
+    function parseSafeInterestRate(val, fallback = 1) {
+      if (val === undefined || val === null || val === '') return fallback;
+      const num = Number(val);
+      return isNaN(num) ? fallback : num;
+    }
+
     // Load initial clean database (0 demo data, strictly clean slate with independent key safety)
     function initDatabase() {
       // Clear legacy storage keys
@@ -2824,7 +2832,7 @@
         }
         l.principalAmount = pAmt;
         l.currentBalance = isNaN(cBal) ? pAmt : cBal;
-        l.interestRate = Number(l.interestRate) || 1;
+        l.interestRate = parseSafeInterestRate(l.interestRate, 1);
         l.disburseDate = normalizeDateStr(l.disburseDate);
         l.status = st;
       });
@@ -3078,7 +3086,7 @@
                 ...l,
                 principalAmount: pAmt,
                 currentBalance: isNaN(cBal) ? pAmt : cBal,
-                interestRate: Number(l.interestRate) || 1,
+                interestRate: parseSafeInterestRate(l.interestRate, 1),
                 disburseDate: normalizeDateStr(l.disburseDate),
                 loanType: l.loanType || 'regular',
                 status: st
@@ -3217,7 +3225,7 @@
                   ...l,
                   principalAmount: pAmt,
                   currentBalance: isNaN(cBal) ? pAmt : cBal,
-                  interestRate: Number(l.interestRate) || 1,
+                  interestRate: parseSafeInterestRate(l.interestRate, 1),
                   disburseDate: normalizeDateStr(l.disburseDate),
                   loanType: l.loanType || 'regular',
                   status: st
@@ -3930,6 +3938,10 @@
       if (!Array.isArray(loans)) return;
       loans.forEach(loan => {
         if (!loan) return;
+        if (loan.status === 'closed') {
+          loan.currentBalance = 0;
+          return;
+        }
         const borrower = members.find(m => m.id === loan.memberId);
         const bName = borrower ? borrower.name : '';
         const intSched = calculateLoanInterestSchedule(loan, bName);
@@ -3938,6 +3950,9 @@
           if (loan.currentBalance <= 0) {
             loan.currentBalance = 0;
             loan.status = 'repaid';
+            if (!loan.closedDate && intSched.paidEmiLog && intSched.paidEmiLog.length > 0) {
+              loan.closedDate = intSched.paidEmiLog[intSched.paidEmiLog.length - 1].date || '';
+            }
           } else if (loan.status === 'repaid' && loan.currentBalance > 0) {
             loan.status = 'active';
           }
@@ -4116,7 +4131,7 @@
         };
       }
 
-      const rate = loan.interestRate !== undefined ? loan.interestRate : 1.0;
+      const rate = parseSafeInterestRate(loan.interestRate, 1.0);
       const now = new Date();
       const currentMonthCode = normalizeMonthCode(now);
       const effectiveMonthCode = targetMonthCodeOverride || currentMonthCode;
@@ -4544,6 +4559,7 @@
 
       // 2. Mark Closed
       loan.status = 'closed';
+      loan.closedDate = todayStr;
       loan.currentBalance = 0;
       loan.totalInterestPaid = (loan.totalInterestPaid || 0) + fromPaise(Math.max(0, toPaise(fromPaise(totalToPayPaise)) - (loan.principalAmount - loan.currentBalance)));
 
@@ -4857,7 +4873,7 @@
       const completed6MonthCycles = Math.floor(totalElapsedMonths / 6);
       if (completed6MonthCycles === 0) return currentBal;
 
-      const rate = loan.interestRate !== undefined ? loan.interestRate : 1.0;
+      const rate = parseSafeInterestRate(loan.interestRate, 1.0);
       const principal = loan.principalAmount || 0;
       
       let totalAccumulatedInt = 0;
@@ -6353,7 +6369,7 @@
       const rows = activeShares.map(sh => {
         const m = members.find(mem => mem.id === sh.memberId);
         const activeLoan = m ? (loans.find(l => l.memberId === m.id && l.status === 'active' && l.shareId === sh.id) || loans.find(l => l.memberId === m.id && l.status === 'active' && (!l.shareId || l.shareId === 'all'))) : null;
-        const rate = activeLoan ? (activeLoan.interestRate !== undefined ? activeLoan.interestRate : 1.0) : 1.0;
+        const rate = activeLoan ? parseSafeInterestRate(activeLoan.interestRate, 1.0) : 1.0;
         const autoInterest = activeLoan ? Math.round(activeLoan.currentBalance * (rate / 100)) : 0;
         const existingEntry = monthlyEntries.find(e => e.monthCode === selectedMonth && e.shareId === sh.id);
 
@@ -7164,8 +7180,20 @@
     };
 
     function renderLoans(trustCash) {
-      let allActiveL = loans.filter(l => l.status === 'active');
-      let settledL = loans.filter(l => l.status === 'repaid');
+      let allActiveL = loans.filter(l => {
+        if (l.status === 'repaid' || l.status === 'closed') return false;
+        const bm = members.find(mem => mem.id === l.memberId);
+        const sched = calculateLoanInterestSchedule(l, bm ? bm.name : '');
+        const bal = (sched && typeof sched.currentBalance === 'number' && !isNaN(sched.currentBalance)) ? sched.currentBalance : (Number(l.currentBalance) || 0);
+        return bal > 0;
+      });
+      let settledL = loans.filter(l => {
+        if (l.status === 'repaid' || l.status === 'closed') return true;
+        const bm = members.find(mem => mem.id === l.memberId);
+        const sched = calculateLoanInterestSchedule(l, bm ? bm.name : '');
+        const bal = (sched && typeof sched.currentBalance === 'number' && !isNaN(sched.currentBalance)) ? sched.currentBalance : (Number(l.currentBalance) || 0);
+        return bal <= 0;
+      });
 
       if (currentAuthUser && currentAuthUser.role === 'member') {
         allActiveL = allActiveL.filter(l => l.memberId === currentAuthUser.memberId);
@@ -7391,7 +7419,7 @@
               </td>
               <td style="padding: 6px 4px; text-align: center; white-space: nowrap; font-size: 8px;">
                 <div style="color: #2563eb; font-weight: 800; font-size: 8.5px;">₹${intSched.nextMonthInterest.toLocaleString()}</div>
-                <span style="color: #6b7280; font-size: 6.5px; display: block;">૧% (${intSched.rate}%)</span>
+                <span style="color: #6b7280; font-size: 6.5px; display: block;">${intSched.rate === 0 ? '0% (વ્યાજ વગર)' : `દર (${intSched.rate}%)`}</span>
               </td>
               <td style="padding: 6px 4px; text-align: right; color: #383644; font-weight: bold; font-size: 8.5px;">
                 ${lastTx ? lastTx.amount.toLocaleString() : '-'}
@@ -7448,10 +7476,10 @@
         `;
       }
 
-      // Settled loans history lists
+      // Settled loans history lists (Name, Given Loan Date, Finish Loan Date)
       const settledSec = document.getElementById('settled-loans-section');
       const settledList = document.getElementById('settled-loans-list');
-      document.getElementById('settled-loans-lbl').textContent = `ભૂતકાળનો સારો રેકોર્ડ (${settledL.length})`;
+      document.getElementById('settled-loans-lbl').textContent = `પૂર્ણ થયેલ લોન યાદી (${settledL.length})`;
 
       if (settledL.length === 0) {
         settledSec.classList.add('hidden');
@@ -7459,13 +7487,26 @@
         settledSec.classList.remove('hidden');
         settledList.innerHTML = settledL.map(l => {
           const m = members.find(mem => mem.id === l.memberId);
+          const mName = m ? m.name : 'Unknown';
+          const intSched = calculateLoanInterestSchedule(l, mName);
+          let finishDate = l.closedDate ? normalizeDateStr(l.closedDate) : '';
+          if (!finishDate && intSched && intSched.paidEmiLog && intSched.paidEmiLog.length > 0) {
+            finishDate = normalizeDateStr(intSched.paidEmiLog[intSched.paidEmiLog.length - 1].date);
+          }
+          if (!finishDate) {
+            const matchingTx = transactions.filter(t =>
+              (t.type === 'loan_repayment' || t.type === 'interest_payment') &&
+              (t.loanId === l.id || (t.description || '').includes(`#${l.id}`))
+            );
+            if (matchingTx.length > 0) {
+              matchingTx.sort((a, b) => normalizeDateStr(a.date).localeCompare(normalizeDateStr(b.date)));
+              finishDate = normalizeDateStr(matchingTx[matchingTx.length - 1].date);
+            }
+          }
           return `
-            <div class="card" style="display: flex; justify-content: space-between; align-items: center; opacity: 0.8; padding: 10px;">
-              <div>
-                <span style="font-weight: bold; font-size: 11px; color: #4b5563;">${m ? m.name : 'Unknown'}</span>
-                <p style="font-size: 9px; color: #9ca3af; margin-top: 2px;">${l.purpose} | ₹${l.principalAmount.toLocaleString()} પૂરી ચૂકતે</p>
-              </div>
-              <span class="certificate-pill" style="background-color: #ecfdf5; color: #047857; font-size: 8px;">ચૂકતે</span>
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; gap: 8px;">
+              <span style="font-weight: 700; font-size: 11px; color: #383644;">${mName}</span>
+              <span style="font-size: 9.5px; color: #64748b; white-space: nowrap;">આપેલ: ${l.disburseDate || '-'} | પૂર્ણ: ${finishDate || '-'}</span>
             </div>
           `;
         }).join('');
@@ -7477,7 +7518,7 @@
       const customMonthVal = document.getElementById('loans-filter-custom-month') ? document.getElementById('loans-filter-custom-month').value : '';
 
       const activeL = loans.filter(l => {
-        if (l.status !== 'active') return false;
+        if (l.status !== 'active' || (Number(l.currentBalance) || 0) <= 0) return false;
         if (!l.disburseDate) return true;
         const dateParts = l.disburseDate.split('-');
         if (dateParts.length < 2) return true;
@@ -8096,7 +8137,8 @@
       const totalActiveBal = memberActiveLoans.reduce((sum, l) => sum + l.currentBalance, 0);
 
       const rateInput = document.getElementById('disburse-rate');
-      const currentRate = parseFloat(rateInput ? rateInput.value : '1.0') || 0;
+      const rawRateStr = rateInput ? rateInput.value : '';
+      const currentRate = (rawRateStr !== '' && !isNaN(parseFloat(rawRateStr))) ? parseFloat(rawRateStr) : 1.0;
       const statusEl = document.getElementById('disburse-status-val');
 
       if (statusEl) {
@@ -8244,10 +8286,13 @@
         return num > max ? num : max;
       }, 1000);
 
+      const createdInitShareIds = [];
       certInputs.forEach((input, idx) => {
         const val = input.value.trim() || `${name} (શેર ${idx + 1})`;
+        const shId = `s-${Date.now()}-${idx}`;
+        createdInitShareIds.push(shId);
         shares.push({
-          id: `s-${Date.now()}-${idx}`,
+          id: shId,
           memberId: newMemberId,
           shareNumber: `S-${maxShareNum + idx + 1}`,
           nameOnShare: val,
@@ -8277,6 +8322,8 @@
           date: new Date().toISOString().split('T')[0],
           type: 'share_capital',
           amount: totalShareCost,
+          memberId: newMemberId,
+          shareIds: createdInitShareIds,
           memberName: name,
           paymentMode: payMode,
           description: isFromDeposit 
@@ -8330,6 +8377,21 @@
       }, 1000);
 
       const createdShareNumbers = [];
+      const createdShareIds = [];
+
+      if (isPaid) {
+        const shareValCheck = getCurrentShareValue();
+        const totalAmountCheck = count * shareValCheck;
+        const rawPayModeCheck = document.getElementById('add-s-payment-mode').value;
+        const isFromDepositCheck = rawPayModeCheck === 'સભાસદ ડિપોઝિટ' || rawPayModeCheck.includes('સભાસદ');
+        if (isFromDepositCheck) {
+          const currentDeposit = getSabhasadDepositBalance();
+          if (currentDeposit < totalAmountCheck) {
+            alert(`ભૂલ! સભાસદ ડિપોઝિટમાં પૂરતી સિલક નથી!\nજરૂરી રકમ: ₹${totalAmountCheck.toLocaleString('en-IN')}\nહાલ સભાસદ ડિપોઝિટ ઉપલબ્ધ સિલક: ₹${currentDeposit.toLocaleString('en-IN')}`);
+            return;
+          }
+        }
+      }
 
       let lastInsertIndex = -1;
       for (let i = shares.length - 1; i >= 0; i--) {
@@ -8344,10 +8406,12 @@
         const inputVal = input ? input.value.trim() : '';
         const finalName = inputVal || `${m.name} (શેર ${nextShareIndex})`;
         const newShareNum = `S-${maxShareNum + idx + 1}`;
+        const newShareId = `s-${Date.now()}-${idx}`;
         createdShareNumbers.push(newShareNum);
+        createdShareIds.push(newShareId);
 
         const newShareObj = {
-          id: `s-${Date.now()}-${idx}`,
+          id: newShareId,
           memberId,
           shareNumber: newShareNum,
           nameOnShare: finalName,
@@ -8368,15 +8432,6 @@
         const totalAmount = count * shareVal;
         const rawPayMode = document.getElementById('add-s-payment-mode').value;
         const isFromDeposit = rawPayMode === 'સભાસદ ડિપોઝિટ' || rawPayMode.includes('સભાસદ');
-
-        if (isFromDeposit) {
-          const currentDeposit = getSabhasadDepositBalance();
-          if (currentDeposit < totalAmount) {
-            alert(`ભૂલ! સભાસદ ડિપોઝિટમાં પૂરતી સિલક નથી!\nજરૂરી રકમ: ₹${totalAmount.toLocaleString('en-IN')}\nહાલ સભાસદ ડિપોઝિટ ઉપલબ્ધ સિલક: ₹${currentDeposit.toLocaleString('en-IN')}`);
-            return;
-          }
-        }
-
         const payMode = normalizeBankName(rawPayMode);
 
         transactions.push({
@@ -8384,6 +8439,8 @@
           date: new Date().toISOString().split('T')[0],
           type: 'share_capital',
           amount: totalAmount,
+          memberId: memberId,
+          shareIds: createdShareIds,
           memberName: m.name,
           paymentMode: payMode,
           description: isFromDeposit
@@ -8419,7 +8476,8 @@
       const memberId = document.getElementById('disburse-member').value;
       const amountPaise = toPaise(document.getElementById('disburse-amount').value || 0);
       const amount = fromPaise(amountPaise);
-      const rate = parseFloat(document.getElementById('disburse-rate').value) || 0;
+      const rawRateStr = document.getElementById('disburse-rate').value;
+      const rate = (rawRateStr !== '' && !isNaN(parseFloat(rawRateStr))) ? parseFloat(rawRateStr) : 0;
       const date = document.getElementById('disburse-date').value;
       const purpose = document.getElementById('disburse-purpose').value.trim() || 'વ્યક્તિગત લોન';
       const witness1 = document.getElementById('disburse-witness1').value;
@@ -9182,6 +9240,110 @@
       }
     }
 
+    function revokeLinkedSharesForTx(t) {
+      if (!t || !Array.isArray(shares)) return;
+      const desc = String(t.description || '');
+      const member = members.find(m => m.id === t.memberId) ||
+                     members.find(m => (m.name || '').trim() === (t.memberName || '').trim()) ||
+                     members.find(m => (m.name || '').toLowerCase().trim() === (t.memberName || '').toLowerCase().trim());
+      const resolvedMemberId = t.memberId || (member ? member.id : '');
+
+      // Case 1: Payment of an existing pending share -> revert share back to pending
+      if (t.type === 'other_income' && desc.includes('બાકી શેર પ્રમાણપત્ર')) {
+        let sh = t.shareId ? shares.find(s => s.id === t.shareId) : null;
+        if (!sh) {
+          const sNumMatch = desc.match(/\b(S-\d+)\b/i);
+          if (sNumMatch) {
+            sh = shares.find(s => String(s.shareNumber || '').toUpperCase() === sNumMatch[1].toUpperCase() && (!resolvedMemberId || s.memberId === resolvedMemberId));
+          }
+        }
+        if (sh) sh.status = 'pending';
+        return;
+      }
+
+      if (t.type !== 'share_capital') return;
+
+      const countFromMulti = desc.match(/નવા\s*(\d+)\s*શેર/);
+      const countFromInit = desc.match(/કુલ શેર:\s*(\d+)/);
+      const curShareVal = getCurrentShareValue() || 20000;
+      const expectedCount = countFromMulti
+        ? Math.max(1, parseInt(countFromMulti[1], 10))
+        : (countFromInit
+            ? Math.max(1, parseInt(countFromInit[1], 10))
+            : Math.max(1, Math.round((Number(t.amount) || 0) / curShareVal)));
+
+      let removedCount = 0;
+
+      // 1. Direct shareIds match (when created locally in same session)
+      if (Array.isArray(t.shareIds) && t.shareIds.length > 0) {
+        for (let i = shares.length - 1; i >= 0; i--) {
+          if (t.shareIds.includes(shares[i].id)) {
+            shares.splice(i, 1);
+            removedCount++;
+          }
+        }
+      }
+
+      // 2. Explicit share number(s) in description (e.g., S-1002)
+      if (removedCount < expectedCount) {
+        const shareNumMatches = desc.match(/\bS-\d+\b/gi) || [];
+        for (let j = 0; j < shareNumMatches.length && removedCount < expectedCount; j++) {
+          const targetNum = shareNumMatches[j].toUpperCase();
+          const idx = shares.findIndex(s =>
+            String(s.shareNumber || '').toUpperCase() === targetNum &&
+            (!resolvedMemberId || s.memberId === resolvedMemberId)
+          );
+          if (idx !== -1) {
+            shares.splice(idx, 1);
+            removedCount++;
+          }
+        }
+      }
+
+      // 3. Timestamp proximity match (t-timestamp vs s-timestamp-idx within 3000ms)
+      if (removedCount < expectedCount && resolvedMemberId) {
+        const tMatch = String(t.id || '').match(/^t-(\d+)/);
+        if (tMatch) {
+          const tTs = parseInt(tMatch[1], 10);
+          for (let i = shares.length - 1; i >= 0 && removedCount < expectedCount; i--) {
+            if (shares[i].memberId !== resolvedMemberId) continue;
+            const sMatch = String(shares[i].id || '').match(/^s-(\d+)/);
+            if (sMatch) {
+              const sTs = parseInt(sMatch[1], 10);
+              if (Math.abs(tTs - sTs) <= 3000) {
+                shares.splice(i, 1);
+                removedCount++;
+              }
+            }
+          }
+        }
+      }
+
+      // 4. Fallback: matching activationDate + memberId from most recent share
+      const txDate = normalizeDateStr(t.date);
+      if (removedCount < expectedCount && resolvedMemberId && txDate) {
+        for (let i = shares.length - 1; i >= 0 && removedCount < expectedCount; i--) {
+          if (shares[i].memberId === resolvedMemberId && normalizeDateStr(shares[i].activationDate) === txDate) {
+            shares.splice(i, 1);
+            removedCount++;
+          }
+        }
+      }
+
+      // 5. Final fallback: remove most recently added share(s) of this member
+      if (removedCount < expectedCount && resolvedMemberId) {
+        const isInitShare = String(t.id || '').includes('share-init') || desc.includes('નવી સભ્ય નોંધણી');
+        for (let i = shares.length - 1; i >= 0 && removedCount < expectedCount; i--) {
+          if (shares[i].memberId === resolvedMemberId) {
+            const memberRemaining = shares.filter(s => s.memberId === resolvedMemberId).length;
+            if (!isInitShare && memberRemaining <= 1) break;
+            shares.splice(i, 1);
+            removedCount++;
+          }
+        }
+      }
+    }
+
     window.handleDeleteLogEntry = function() {
       const id = document.getElementById('edit-log-id').value;
       if (!confirm('શું તમે ખરેખર આ એન્ટ્રી કાઢી નાખવા માંગો છો? આનાથી સંબંધિત ખાતાઓ પર થયેલી અસર પણ રદ થશે.')) return;
@@ -9210,8 +9372,9 @@
         }
       }
       
-      // Remove monthly entry if linked
+      // Remove monthly entry or share if linked
       removeLinkedMonthlyEntryForTx(t);
+      revokeLinkedSharesForTx(t);
 
       // Remove transaction
       transactions.splice(tIndex, 1);
@@ -9260,8 +9423,9 @@
         }
       }
 
-      // --- LOGICAL REVERSE: MONTHLY ENTRIES ---
+      // --- LOGICAL REVERSE: MONTHLY ENTRIES & SHARES ---
       removeLinkedMonthlyEntryForTx(t);
+      revokeLinkedSharesForTx(t);
 
       // Remove transaction
       transactions = transactions.filter(item => item.id !== id);
@@ -9864,7 +10028,7 @@
           return;
         }
 
-        const rate = targetLoan.interestRate || 1.0;
+        const rate = parseSafeInterestRate(targetLoan.interestRate, 1.0);
         const m = members.find(mem => mem.id === targetLoan.memberId);
         const intSched = calculateLoanInterestSchedule(targetLoan, m ? m.name : '');
         
