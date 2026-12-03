@@ -1777,6 +1777,21 @@
           </div>
         </div>
 
+        <!-- EXPENSE BANK SELECTOR (3 Banks) -->
+        <div id="unified-expense-bank-fields" class="space-y-3 hidden">
+          <div class="form-group">
+            <label class="form-label" style="font-weight: 700; color: #dc2626;">કઈ બેંકમાંથી ખર્ચ બાદ કરશો? (Select Bank) *</label>
+            <select id="unified-expense-bank-select" class="form-select" onchange="handleExpenseBankChange()" style="border-color: #f87171; background-color: #fff5f5; font-weight: 600;">
+              <option value="Bank 1" selected>BOI (Bank of India)</option>
+              <option value="Bank 2">BOB (A/c 60149)</option>
+              <option value="Bank 3">BOB (A/c 00839)</option>
+            </select>
+            <div style="font-size: 10px; color: #991b1b; margin-top: 3px; font-weight: 700;" id="unified-expense-bank-bal-lbl">
+              હાલ ઉપલબ્ધ બેલેન્સ: ₹0
+            </div>
+          </div>
+        </div>
+
         <!-- AMOUNT INPUT (Shown for most transaction types) -->
         <div class="form-group" id="unified-amount-group">
           <label class="form-label" id="unified-amount-label">રકમ (₹) * [Amount]</label>
@@ -9923,6 +9938,8 @@
       loanRepayFields.classList.add('hidden');
       loanDisburseFields.classList.add('hidden');
       document.getElementById('unified-bank-interest-fields').classList.add('hidden');
+      const expBankFields = document.getElementById('unified-expense-bank-fields');
+      if (expBankFields) expBankFields.classList.add('hidden');
       memberGroup.classList.remove('hidden');
       amountGroup.classList.remove('hidden');
       if (payCard) payCard.classList.remove('hidden');
@@ -9987,6 +10004,9 @@
         // Expense types: annual_dinner, stationary, other_expense
         memberGroup.classList.add('hidden'); // No member selection needed for general expenses
         if (payCard) payCard.classList.add('hidden');
+        const expBankFieldsEl = document.getElementById('unified-expense-bank-fields');
+        if (expBankFieldsEl) expBankFieldsEl.classList.remove('hidden');
+        if (typeof window.handleExpenseBankChange === 'function') window.handleExpenseBankChange();
         if (category === 'annual_dinner') {
           amountLabel.textContent = 'વાર્ષિક ભોજન ખર્ચ રકમ (₹) *';
           document.getElementById('unified-amount-input').placeholder = 'દા.ત. 5000';
@@ -9998,6 +10018,17 @@
           document.getElementById('unified-amount-input').placeholder = 'દા.ત. 100';
         }
       }
+    };
+
+    window.handleExpenseBankChange = function() {
+      const sel = document.getElementById('unified-expense-bank-select');
+      const lbl = document.getElementById('unified-expense-bank-bal-lbl');
+      if (!sel || !lbl) return;
+      const balances = calculateBankBalances();
+      let bal = balances.bank1;
+      if (sel.value === 'Bank 2') bal = balances.bank2;
+      else if (sel.value === 'Bank 3') bal = balances.bank3;
+      lbl.textContent = `હાલ ઉપલબ્ધ બેલેન્સ: ₹${bal.toLocaleString('en-IN')}`;
     };
 
     function populateRepayLoans() {
@@ -10338,13 +10369,17 @@
           desc = `મંડળી અન્ય ચૂકવણી/ખર્ચ: ${notes || 'સામાન્ય વહીવટી ખર્ચ'}`;
         }
 
+        const expBankEl = document.getElementById('unified-expense-bank-select');
+        const expBankVal = expBankEl ? expBankEl.value : 'Bank 1';
+        const expPaymentMode = `ઓનલાઈન (${expBankVal})`;
+
         transactions.push({
           id: `t-${Date.now()}-uexp`,
           date,
           type: 'other_expense',
           amount,
           memberName: catName,
-          paymentMode: finalPaymentMode,
+          paymentMode: expPaymentMode,
           description: desc
         });
 
