@@ -675,12 +675,14 @@
   <script>
     // FINANCIAL PRECISION HELPERS
     const CURRENCY_FACTOR = 100;
-    function toPaise(val) { return Math.round(parseFloat(val) * CURRENCY_FACTOR); }
+    function toPaise(val) { return Math.round((parseFloat(val) || 0) * CURRENCY_FACTOR); }
     function fromPaise(paise) { return paise / CURRENCY_FACTOR; }
+    function toRoundRupees(val) { return Math.round(parseFloat(val) || 0); }
+    function roundPaiseToRupee(paise) { return Math.round((Number(paise) || 0) / CURRENCY_FACTOR) * CURRENCY_FACTOR; }
     function addMoney(a, b) { return toPaise(a) + toPaise(b); }
     function subMoney(a, b) { return toPaise(a) - toPaise(b); }
     function formatMoney(paise) { 
-        return (paise / CURRENCY_FACTOR).toLocaleString('en-IN', {minimumFractionDigits: 2}); 
+        return Math.round((paise || 0) / CURRENCY_FACTOR).toLocaleString('en-IN'); 
     }
   </script>
   
@@ -3961,7 +3963,7 @@
         const bName = borrower ? borrower.name : '';
         const intSched = calculateLoanInterestSchedule(loan, bName);
         if (intSched && typeof intSched.currentBalance === 'number' && !isNaN(intSched.currentBalance)) {
-          loan.currentBalance = Math.round(intSched.currentBalance * 100) / 100;
+          loan.currentBalance = Math.round(intSched.currentBalance);
           if (loan.currentBalance <= 0) {
             loan.currentBalance = 0;
             loan.status = 'repaid';
@@ -3985,10 +3987,10 @@
           const bal = (intSched && typeof intSched.currentBalance === 'number' && !isNaN(intSched.currentBalance))
             ? intSched.currentBalance
             : (Number(loan.currentBalance) || 0);
-          loan.currentBalance = Math.round(bal * 100) / 100;
+          loan.currentBalance = Math.round(bal);
           return sum + loan.currentBalance;
         }, 0);
-      return Math.round(total * 100) / 100;
+      return Math.round(total);
     }
 
     function getMemberTransactions(memberName) {
@@ -4003,13 +4005,13 @@
       const bName = borrower ? borrower.name : 'Unknown';
 
       const intSched = calculateLoanInterestSchedule(targetLoan, bName);
-      const mInterest = intSched.monthlyInterest || (Math.round(targetLoan.currentBalance * (targetLoan.interestRate / 100)));
+      const mInterest = Math.round(intSched.monthlyInterest || (targetLoan.currentBalance * (targetLoan.interestRate / 100)));
       
-      let principal = principalInput;
-      let interest = interestInput;
+      let principal = toRoundRupees(principalInput);
+      let interest = toRoundRupees(interestInput);
 
       // PRIORITY FIX: Only cover PENDING interest. Current month interest is payable next month / end of cycle, so normal EMI goes to principal unless past interest is overdue.
-      const currentInterestOwed = intSched.pendingInterest;
+      const currentInterestOwed = toRoundRupees(intSched.pendingInterest);
       if (interest > currentInterestOwed) {
           const excess = interest - currentInterestOwed;
           interest = currentInterestOwed;
@@ -4017,9 +4019,9 @@
       }
 
       // Update basic balance
-      targetLoan.currentBalance = Math.max(0, targetLoan.currentBalance - principal);
+      targetLoan.currentBalance = Math.max(0, Math.round(targetLoan.currentBalance - principal));
       if (interest > 0) {
-        targetLoan.totalInterestPaid = (targetLoan.totalInterestPaid || 0) + interest;
+        targetLoan.totalInterestPaid = Math.round((targetLoan.totalInterestPaid || 0) + interest);
       }
       if (targetLoan.currentBalance === 0) {
         targetLoan.status = 'repaid';
@@ -4161,7 +4163,7 @@
 
       const disMonthCode = `${disYear}-${String(disMonth).padStart(2, '0')}`;
       const disDaysInMonth = new Date(disYear, disMonth, 0).getDate();
-      const origPrincipalPaise = toPaise(loan.principalAmount || 0);
+      const origPrincipalPaise = roundPaiseToRupee(toPaise(loan.principalAmount || 0));
 
       // Target month setup
       const targetParts = effectiveMonthCode.split('-');
@@ -4254,7 +4256,7 @@
             }
 
             // Allocate payment ONLY against interest already due from COMPLETED previous months
-            const amtP = toPaise(t.amount || 0);
+            const amtP = roundPaiseToRupee(toPaise(t.amount || 0));
             const toInt = Math.min(amtP, interestDebtPaise);
             const toPrin = amtP - toInt;
             interestDebtPaise -= toInt;
@@ -4265,7 +4267,7 @@
             }
             balTrackerPaise -= toPrin;
 
-            const stepMonthlyBase = Math.round(Math.max(0, balTrackerPaise) * (rate / 100));
+            const stepMonthlyBase = roundPaiseToRupee(Math.max(0, balTrackerPaise) * (rate / 100));
 
             paidEmiLog.push({
               date: item.normDate,
@@ -4284,7 +4286,7 @@
             monthAccruedFloat += (Math.max(0, balTrackerPaise) * (rate / 100) / 30) * remDays;
           }
 
-          const monthAccruedIntPaise = Math.round(monthAccruedFloat);
+          const monthAccruedIntPaise = roundPaiseToRupee(monthAccruedFloat);
 
           if (!isTargetMonth) {
             // Completed month rolls over into previous-period interest due for subsequent months
@@ -4312,7 +4314,7 @@
       const finalBalPaise = Math.max(0, balTrackerPaise);
 
       // Next month estimated interest forecast (Rule 6):
-      const nextMonthInterestPaise = Math.round(finalBalPaise * (rate / 100));
+      const nextMonthInterestPaise = roundPaiseToRupee(finalBalPaise * (rate / 100));
       const pendingInterestPaise = Math.max(0, interestDebtPaise);
       const unpaidMonthsCount = unpaidMonthCharges.filter(b => b.remainingPaise > 0).length;
       const isThisMonthEmiPaid = prevMonthInterestPaise > 0 && pendingInterestPaise === 0;
@@ -4549,7 +4551,7 @@
       
       const m = members.find(mem => mem.id === loan.memberId);
       const intSched = calculateLoanInterestSchedule(loan, m ? m.name : '');
-      const totalToPay = toPaise(intSched.totalDueWithInterest || 0);
+      const totalToPay = toPaise(toRoundRupees(intSched.totalDueWithInterest || 0));
 
       if (confirm(`શું તમે લોન #${loan.id} નું પૂર્ણ સેટલમેન્ટ (₹${fromPaise(totalToPay)}) કરવા માંગો છો? આનાથી લોન બંધ થઈ જશે.`)) {
         window.executeFullSettlement(loan, totalToPay);
@@ -4559,13 +4561,14 @@
     window.executeFullSettlement = function(loan, totalToPayPaise) {
       const todayStr = new Date().toISOString().split('T')[0];
       const paymentMode = document.getElementById('repay-payment-mode').value;
+      const roundedSettlementAmt = toRoundRupees(fromPaise(totalToPayPaise));
 
       // 1. Record Transaction
       transactions.push({
         id: `t-${Date.now()}`,
         date: todayStr,
         type: 'loan_repayment',
-        amount: fromPaise(totalToPayPaise),
+        amount: roundedSettlementAmt,
         memberName: members.find(m => m.id === loan.memberId)?.name || 'Unknown',
         loanId: loan.id,
         paymentMode: paymentMode,
@@ -4576,7 +4579,7 @@
       loan.status = 'closed';
       loan.closedDate = todayStr;
       loan.currentBalance = 0;
-      loan.totalInterestPaid = (loan.totalInterestPaid || 0) + fromPaise(Math.max(0, toPaise(fromPaise(totalToPayPaise)) - (loan.principalAmount - loan.currentBalance)));
+      loan.totalInterestPaid = Math.round((loan.totalInterestPaid || 0) + Math.max(0, roundedSettlementAmt - (loan.principalAmount - loan.currentBalance)));
 
       saveToLocalStorage();
       renderAllViews();
@@ -4869,10 +4872,37 @@
     }
 
     // --- MEMBER LOAN DISPLAY BALANCE HELPER ---
-    function calculateMemberLoanDisplayBalance(loan, memberName) {
-      if (!loan) return 0;
-      const currentBal = loan.currentBalance !== undefined ? loan.currentBalance : (loan.principalAmount || 0);
-      if (currentBal <= 0) return 0;
+    function getMemberLoanViewData(loan, memberName) {
+      const intSched = calculateLoanInterestSchedule(loan, memberName);
+      if (!loan) {
+        return {
+          intSched,
+          isAfter6Months: false,
+          isInterestDeferred: false,
+          isEarlyInterestOnly: false,
+          isCleared: true,
+          totalElapsedMonths: 0,
+          completed6MonthCycles: 0,
+          totalCashPaid: 0,
+          displayPaid: 0,
+          displayPayable: 0,
+          displayPrincipalRemaining: 0,
+          displayInterestShown: 0,
+          emiLog: []
+        };
+      }
+
+      const principalPaise = roundPaiseToRupee(toPaise(loan.principalAmount || 0));
+      const adminBalPaise = roundPaiseToRupee(toPaise(intSched ? (intSched.currentBalance || 0) : (loan.currentBalance || 0)));
+      const adminPendingIntPaise = roundPaiseToRupee(toPaise(intSched ? (intSched.pendingInterest || 0) : 0));
+      const adminTotalDuePaise = (loan.status === 'closed' || loan.status === 'repaid')
+        ? 0
+        : roundPaiseToRupee(toPaise(intSched ? (intSched.totalDueWithInterest || 0) : (loan.currentBalance || 0)));
+      const adminInterestPaidPaise = roundPaiseToRupee(toPaise(intSched ? (intSched.totalInterestPaid || 0) : 0));
+      const adminPrinPaidPaise = Math.max(0, principalPaise - adminBalPaise);
+
+      const rawLog = (intSched && Array.isArray(intSched.paidEmiLog)) ? intSched.paidEmiLog : [];
+      const totalCashPaidPaise = rawLog.reduce((sum, item) => sum + roundPaiseToRupee(toPaise(item.amount || 0)), 0);
 
       let disDate = new Date();
       if (loan.disburseDate) {
@@ -4886,33 +4916,96 @@
       totalElapsedMonths = Math.max(0, totalElapsedMonths);
 
       const completed6MonthCycles = Math.floor(totalElapsedMonths / 6);
-      if (completed6MonthCycles === 0) return currentBal;
+      const isAfter6Months = completed6MonthCycles >= 1;
+      const isCleared = (loan.status === 'closed' || loan.status === 'repaid' || adminTotalDuePaise <= 0);
+      const deferredRemainingPaise = Math.max(0, principalPaise - totalCashPaidPaise);
 
-      const rate = parseSafeInterestRate(loan.interestRate, 1.0);
-      const principal = loan.principalAmount || 0;
-      
-      let totalAccumulatedInt = 0;
-      let curDate = new Date(disDate);
-      
-      // Accrue interest month by month for completed cycles
-      for (let i = 0; i < completed6MonthCycles * 6; i++) {
-        if (i === 0) {
-          // Rule 1: First month partial (accrued from loan date)
-          const calDaysInFirstMonth = new Date(disDate.getFullYear(), disDate.getMonth() + 1, 0).getDate();
-          const accruedDaysFirstMonth = Math.max(1, calDaysInFirstMonth - disDate.getDate() + 1);
-          totalAccumulatedInt += (principal * (rate / 100) / 30) * accruedDaysFirstMonth;
-        } else {
-          // Rule 2: Following months standard 30 interest days
-          totalAccumulatedInt += principal * (rate / 100);
-        }
-        curDate.setMonth(curDate.getMonth() + 1);
+      if (isCleared) {
+        return {
+          intSched,
+          isAfter6Months,
+          isInterestDeferred: false,
+          isEarlyInterestOnly: false,
+          isCleared: true,
+          totalElapsedMonths,
+          completed6MonthCycles,
+          totalCashPaid: fromPaise(totalCashPaidPaise),
+          displayPaid: fromPaise(adminPrinPaidPaise),
+          displayPayable: 0,
+          displayPrincipalRemaining: 0,
+          displayInterestShown: fromPaise(adminInterestPaidPaise),
+          emiLog: rawLog.map(l => ({ ...l }))
+        };
       }
 
-      const intSched = calculateLoanInterestSchedule(loan, memberName);
-      const paidInt = intSched ? (intSched.totalInterestPaid || 0) : 0;
-      const netAccruedInterest = Math.max(0, totalAccumulatedInt - paidInt);
+      if (isAfter6Months) {
+        return {
+          intSched,
+          isAfter6Months: true,
+          isInterestDeferred: false,
+          isEarlyInterestOnly: false,
+          isCleared: false,
+          totalElapsedMonths,
+          completed6MonthCycles,
+          totalCashPaid: fromPaise(totalCashPaidPaise),
+          displayPaid: fromPaise(adminPrinPaidPaise),
+          displayPayable: fromPaise(adminTotalDuePaise),
+          displayPrincipalRemaining: fromPaise(adminBalPaise),
+          displayInterestShown: fromPaise(adminInterestPaidPaise + adminPendingIntPaise),
+          emiLog: rawLog.map(l => ({ ...l }))
+        };
+      }
 
-      return currentBal + netAccruedInterest;
+      if (deferredRemainingPaise > 0) {
+        let runningPaidPaise = 0;
+        const deferredLog = rawLog.map(l => {
+          const amtP = roundPaiseToRupee(toPaise(l.amount || 0));
+          runningPaidPaise += amtP;
+          const remP = Math.max(0, principalPaise - runningPaidPaise);
+          return {
+            ...l,
+            interestPaid: 0,
+            principalPaid: fromPaise(amtP),
+            remainingBalance: fromPaise(remP)
+          };
+        });
+
+        return {
+          intSched,
+          isAfter6Months: false,
+          isInterestDeferred: true,
+          isEarlyInterestOnly: false,
+          isCleared: false,
+          totalElapsedMonths,
+          completed6MonthCycles,
+          totalCashPaid: fromPaise(totalCashPaidPaise),
+          displayPaid: fromPaise(totalCashPaidPaise),
+          displayPayable: fromPaise(deferredRemainingPaise),
+          displayPrincipalRemaining: fromPaise(deferredRemainingPaise),
+          displayInterestShown: 0,
+          emiLog: deferredLog
+        };
+      }
+
+      return {
+        intSched,
+        isAfter6Months: false,
+        isInterestDeferred: false,
+        isEarlyInterestOnly: true,
+        isCleared: false,
+        totalElapsedMonths,
+        completed6MonthCycles,
+        totalCashPaid: fromPaise(totalCashPaidPaise),
+        displayPaid: fromPaise(adminPrinPaidPaise),
+        displayPayable: fromPaise(adminTotalDuePaise),
+        displayPrincipalRemaining: fromPaise(adminBalPaise),
+        displayInterestShown: fromPaise(adminTotalDuePaise),
+        emiLog: rawLog.map(l => ({ ...l }))
+      };
+    }
+
+    function calculateMemberLoanDisplayBalance(loan, memberName) {
+      return getMemberLoanViewData(loan, memberName).displayPayable;
     }
 
     // --- MEMBER PERSONAL DASHBOARD RENDERER ---
@@ -4926,9 +5019,11 @@
       const totalSavingsPaid = getMemberSavings(m.id);
       const memberActiveLoans = loans.filter(l => l.memberId === m.id && l.status === 'active');
       const isGuj = currentLang === 'guj';
+      const memberLoanViews = {};
       const memberDisplayLoanBal = memberActiveLoans.reduce((sum, l) => {
-        const intSched = calculateLoanInterestSchedule(l, m.name);
-        return sum + (intSched ? intSched.totalDueWithInterest : l.currentBalance);
+        const viewData = getMemberLoanViewData(l, m.name);
+        memberLoanViews[l.id] = viewData;
+        return sum + viewData.displayPayable;
       }, 0);
 
       // 1. Profile Banner
@@ -4963,7 +5058,7 @@
       const totalSavEl = document.getElementById('mem-dash-total-savings');
       if (totalSavEl) totalSavEl.textContent = `₹${totalSavingsPaid.toLocaleString('en-IN')}`;
       const loanBalEl = document.getElementById('mem-dash-loan-balance');
-      if (loanBalEl) loanBalEl.textContent = `₹${memberDisplayLoanBal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      if (loanBalEl) loanBalEl.textContent = `₹${Math.round(memberDisplayLoanBal).toLocaleString('en-IN')}`;
       const loanRateEl = document.getElementById('mem-dash-loan-rate');
       if (loanRateEl) {
         loanRateEl.textContent = memberActiveLoans.length > 0 
@@ -5057,15 +5152,16 @@
                   ${isGuj ? `આ સભ્ય પાસે કુલ ${memberActiveLoans.length} સક્રિય લોન છે.` : `This member has ${memberActiveLoans.length} active loans.`}
                 </div>
               </div>
-              <strong style="font-size: 16px; color: #7e22ce; font-weight: 900;">₹${memberDisplayLoanBal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
+              <strong style="font-size: 16px; color: #7e22ce; font-weight: 900;">₹${Math.round(memberDisplayLoanBal).toLocaleString('en-IN')}</strong>
             </div>
           ` : '';
 
           const cardsHtml = memberActiveLoans.map((activeLoan, idx) => {
-            const intSched = calculateLoanInterestSchedule(activeLoan, m.name);
-            const prinPaid = activeLoan.principalAmount - activeLoan.currentBalance;
+            const viewData = memberLoanViews[activeLoan.id] || getMemberLoanViewData(activeLoan, m.name);
+            const intSched = viewData.intSched;
+            const prinPaid = viewData.displayPaid;
             const progressPercent = activeLoan.principalAmount > 0 
-              ? Math.min(100, Math.round(((activeLoan.principalAmount - activeLoan.currentBalance) / activeLoan.principalAmount) * 100))
+              ? Math.min(100, Math.round((prinPaid / activeLoan.principalAmount) * 100))
               : 0;
 
             const w1Member = members.find(mem => mem.id === activeLoan.witness1);
@@ -5110,22 +5206,26 @@
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center;">
                   <div style="background: #ffffff; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
                     <span style="font-size: 9px; color: #64748b; display: block;">મૂળ લોન</span>
-                    <strong style="font-size: 11px; color: #383644;">₹${activeLoan.principalAmount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
+                    <strong style="font-size: 11px; color: #383644;">₹${Math.round(activeLoan.principalAmount).toLocaleString('en-IN')}</strong>
                   </div>
                   <div style="background: #ffffff; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                    <span style="font-size: 9px; color: #64748b; display: block;">ભરેલ મુદ્દલ</span>
-                    <strong style="font-size: 11px; color: #059669;">₹${prinPaid.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
+                    <span style="font-size: 9px; color: #64748b; display: block;">${viewData.isInterestDeferred ? (isGuj ? 'ભરેલ રકમ' : 'Total Paid') : (isGuj ? 'ભરેલ મુદ્દલ' : 'Principal Paid')}</span>
+                    <strong style="font-size: 11px; color: #059669;">₹${Math.round(prinPaid).toLocaleString('en-IN')}</strong>
                   </div>
                   <div style="background: #ffffff; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                    <span style="font-size: 9px; color: #64748b; display: block;">કુલ ચૂકવવાપાત્ર</span>
-                    <strong style="font-size: 11px; color: #dc2626;">₹${intSched ? intSched.totalDueWithInterest.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : activeLoan.currentBalance.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
+                    <span style="font-size: 9px; color: #64748b; display: block;">${viewData.isEarlyInterestOnly ? (isGuj ? 'બાકી વ્યાજ (ચૂકવવાપાત્ર)' : 'Remaining Interest') : (isGuj ? 'કુલ ચૂકવવાપાત્ર' : 'Total Payable')}</span>
+                    <strong style="font-size: 11px; color: #dc2626;">₹${Math.round(viewData.displayPayable).toLocaleString('en-IN')}</strong>
                   </div>
                 </div>
 
                 <!-- 6-Month Display Only Rule -->
-                <div style="display: flex; justify-content: space-between; align-items: center; background: #fffbeb; padding: 6px 10px; border-radius: 6px; border: 1px solid #fcd34d; font-size: 9px;">
-                  <span style="color: #92400e; font-weight: 600;">દર્શાવેલ લોન રકમ (6-માસિક ચક્ર):</span>
-                  <strong style="color: #b45309; font-size: 11px;">₹${calculateMemberLoanDisplayBalance(activeLoan, m.name).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
+                <div style="display: flex; justify-content: space-between; align-items: center; background: #fffbeb; padding: 6px 10px; border-radius: 6px; border: 1px solid #fcd34d; font-size: 9px; gap: 6px; flex-wrap: wrap;">
+                  <span style="color: #92400e; font-weight: 600;">
+                    ${viewData.isEarlyInterestOnly
+                      ? (isGuj ? '૬ માસ પહેલાં લોન પૂર્ણ — ચાલુ માસ મુજબ બાકી વ્યાજ:' : 'Cleared Before 6 Months — Remaining Interest:')
+                      : (isGuj ? 'દર્શાવેલ લોન રકમ (6-માસિક ચક્ર):' : 'Displayed Loan Amount (6-Month Cycle):')}
+                  </span>
+                  <strong style="color: #b45309; font-size: 11px;">₹${Math.round(viewData.displayPayable).toLocaleString('en-IN')}</strong>
                 </div>
 
                 <!-- Total Paid EMIs Row -->
@@ -5145,17 +5245,20 @@
                         <tr>
                           <th style="padding: 6px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 9px;">તારીખ</th>
                           <th style="padding: 6px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 9px;">ભરેલ રકમ</th>
-                          <th style="padding: 6px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 9px;">મુદ્દલ</th>
+                          <th style="padding: 6px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 9px;">${viewData.isInterestDeferred ? 'જમા મુદ્દલ' : 'મુદ્દલ'}</th>
                           <th style="padding: 6px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 9px;">બાકી મુદ્દલ</th>
                         </tr>
                       </thead>
                       <tbody>
-                        ${intSched && intSched.paidEmiLog && intSched.paidEmiLog.length > 0 ? intSched.paidEmiLog.map(l => `
+                        ${viewData.emiLog && viewData.emiLog.length > 0 ? viewData.emiLog.map(l => `
                           <tr>
                             <td style="padding: 6px; border-bottom: 1px solid #f1f5f9; font-size: 9px;">${l.date}</td>
-                            <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; font-weight: 800; font-size: 9.5px; color: #383644;">₹${(l.amount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                            <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; color: #059669; font-size: 9px;">₹${(l.principalPaid || 0).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                            <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; color: #dc2626; font-weight: 700; font-size: 9.5px;">₹${(l.remainingBalance || 0).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                            <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; font-weight: 800; font-size: 9.5px; color: #383644;">₹${Math.round(l.amount || 0).toLocaleString('en-IN')}</td>
+                            <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; color: #059669; font-size: 9px;">
+                              ₹${Math.round(l.principalPaid || 0).toLocaleString('en-IN')}
+                              ${!viewData.isInterestDeferred && (l.interestPaid || 0) > 0 ? `<div style="font-size: 8px; color: #2563eb;">વ્યાજ: ₹${Math.round(l.interestPaid || 0).toLocaleString('en-IN')}</div>` : ''}
+                            </td>
+                            <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; color: #dc2626; font-weight: 700; font-size: 9.5px;">₹${Math.round(l.remainingBalance || 0).toLocaleString('en-IN')}</td>
                           </tr>
                         `).join('') : '<tr><td colspan="4" style="padding: 10px; text-align: center; color: #64748b;">કોઈ હપ્તો જમા નથી</td></tr>'}
                       </tbody>
@@ -5208,10 +5311,35 @@
             sabhasad_deposit: isGuj ? 'સભાસદ ડિપોઝિટ' : 'Sabhasad Deposit',
           };
 
+          const memberLoansAll = loans.filter(l => l.memberId === m.id);
+          const loanViewById = {};
+          memberLoansAll.forEach(l => {
+            loanViewById[l.id] = memberLoanViews[l.id] || getMemberLoanViewData(l, m.name);
+          });
+
           passbookEl.innerHTML = txList.map(t => {
             const isCredit = (t.type === 'savings' || t.type === 'loan_repayment' || t.type === 'interest_payment' || t.type === 'other_income' || t.type === 'share_capital' || t.type === 'sabhasad_deposit');
             const color = isCredit ? '#059669' : '#dc2626';
             const sign = isCredit ? '+' : '-';
+
+            let displayDesc = t.description || '-';
+            if (t.type === 'loan_repayment') {
+              let matchedLoan = t.loanId ? memberLoansAll.find(l => l.id === t.loanId) : null;
+              if (!matchedLoan && displayDesc) {
+                matchedLoan = memberLoansAll.find(l => displayDesc.includes(`#${l.id}`));
+              }
+              if (!matchedLoan && memberLoansAll.length === 1) {
+                matchedLoan = memberLoansAll[0];
+              }
+              const matchedView = matchedLoan ? loanViewById[matchedLoan.id] : null;
+              if (matchedView && matchedView.isInterestDeferred) {
+                displayDesc = displayDesc
+                  .replace(/\s*\[મુદ્દલ:[^\]]*\]/g, '')
+                  .replace(/\s*\[વ્યાજ:[^\]]*\]/g, '')
+                  .replace(/\s*\[બાકી મુદ્દલ:[^\]]*\]/g, '')
+                  .trim() || '-';
+              }
+            }
 
             return `
               <div style="background: #ffffff; border: 1px solid #f1f5f9; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;">
@@ -5222,7 +5350,7 @@
                     </span>
                     <span style="font-size: 8px; color: #64748b;">${t.paymentMode || ''}</span>
                   </div>
-                  <div style="font-size: 9.5px; color: #334155; margin-top: 3px;">${t.description || '-'}</div>
+                  <div style="font-size: 9.5px; color: #334155; margin-top: 3px;">${displayDesc}</div>
                   <div style="font-size: 8px; color: #94a3b8; margin-top: 2px;">${isGuj ? 'તારીખ: ' : 'Date: '}${t.date || '-'}</div>
                 </div>
                 <strong style="color: ${color}; font-size: 12px;">${sign}₹${(t.amount || 0).toLocaleString('en-IN')}</strong>
@@ -6547,21 +6675,21 @@
         const isAlreadyPaid = row.existingEntry || (intSched && intSched.isThisMonthEmiPaid);
 
         const savings = fromPaise(toPaise(tempSavings[shareId] !== undefined ? tempSavings[shareId] : (row.existingEntry ? row.existingEntry.savingsPaid : getCurrentMonthlySavingsPerShare())));
-        const principalInput = fromPaise(toPaise(tempPrincipal[shareId] !== undefined ? tempPrincipal[shareId] : (row.existingEntry ? row.existingEntry.principalRepaid : 0)));
+        const principalInput = toRoundRupees(tempPrincipal[shareId] !== undefined ? tempPrincipal[shareId] : (row.existingEntry ? row.existingEntry.principalRepaid : 0));
         
         let defaultInt = 0;
         if (row.activeLoan) {
-          defaultInt = isAlreadyPaid ? intSched.nextMonthInterest : intSched.monthlyInterest;
+          defaultInt = toRoundRupees(isAlreadyPaid ? intSched.nextMonthInterest : intSched.monthlyInterest);
         }
-        let interestInput = fromPaise(toPaise(tempInterest[shareId] !== undefined ? tempInterest[shareId] : (row.existingEntry ? row.existingEntry.interestPaid : defaultInt)));
+        let interestInput = toRoundRupees(tempInterest[shareId] !== undefined ? tempInterest[shareId] : (row.existingEntry ? row.existingEntry.interestPaid : defaultInt));
         const notes = tempNotes[shareId] !== undefined ? tempNotes[shareId] : (row.existingEntry ? row.existingEntry.notes : '');
 
-        let principal = Math.min(principalInput, row.activeLoan ? row.activeLoan.currentBalance : 0);
+        let principal = Math.min(principalInput, row.activeLoan ? toRoundRupees(row.activeLoan.currentBalance) : 0);
         let interest = interestInput;
 
         // LOGICAL SPLIT FIX: If interest entered exceeds what is owed (including next month), move the extra to principal
         if (row.activeLoan && row.activeLoan.interestRate > 0) {
-            const maxAllowedInterest = intSched.pendingInterest + (intSched.isThisMonthEmiPaid ? 0 : intSched.monthlyInterest) + intSched.nextMonthInterest;
+            const maxAllowedInterest = toRoundRupees(intSched.pendingInterest + (intSched.isThisMonthEmiPaid ? 0 : intSched.monthlyInterest) + intSched.nextMonthInterest);
             if (interest > maxAllowedInterest) {
                 const excess = interest - maxAllowedInterest;
                 interest = maxAllowedInterest;
@@ -8250,7 +8378,7 @@
     const emiInput = document.getElementById('repay-total-emi');
     if (emiInput) {
       emiInput.addEventListener('input', (e) => {
-        const totalVal = parseFloat(e.target.value) || 0;
+        const totalVal = toRoundRupees(e.target.value);
         const loanId = document.getElementById('repay-loan-select').value;
         if (!loanId) return;
 
@@ -8261,7 +8389,7 @@
         const intSched = calculateLoanInterestSchedule(targetLoan, m ? m.name : '');
 
         // Auto split: first prioritize pending overdue interest, rest is principal
-        const targetInterest = intSched.pendingInterest > 0 ? intSched.pendingInterest : 0;
+        const targetInterest = toRoundRupees(intSched.pendingInterest > 0 ? intSched.pendingInterest : 0);
         const interestAmt = Math.min(totalVal, targetInterest);
         const principalAmt = Math.max(0, totalVal - interestAmt);
 
@@ -8489,8 +8617,7 @@
     document.getElementById('form-disburse').addEventListener('submit', (e) => {
       e.preventDefault();
       const memberId = document.getElementById('disburse-member').value;
-      const amountPaise = toPaise(document.getElementById('disburse-amount').value || 0);
-      const amount = fromPaise(amountPaise);
+      const amount = toRoundRupees(document.getElementById('disburse-amount').value || 0);
       const rawRateStr = document.getElementById('disburse-rate').value;
       const rate = (rawRateStr !== '' && !isNaN(parseFloat(rawRateStr))) ? parseFloat(rawRateStr) : 0;
       const date = document.getElementById('disburse-date').value;
@@ -8679,10 +8806,8 @@
     document.getElementById('form-repay').addEventListener('submit', (e) => {
       e.preventDefault();
       const loanId = document.getElementById('repay-loan-select').value;
-      const principalPaise = toPaise(document.getElementById('repay-principal').value || 0);
-      const principal = fromPaise(principalPaise);
-      const interestPaise = toPaise(document.getElementById('repay-interest').value || 0);
-      const interest = fromPaise(interestPaise);
+      const principal = toRoundRupees(document.getElementById('repay-principal').value || 0);
+      const interest = toRoundRupees(document.getElementById('repay-interest').value || 0);
       const date = document.getElementById('repay-date').value;
 
       if (!loanId) {
@@ -10063,13 +10188,13 @@
         const m = members.find(mem => mem.id === targetLoan.memberId);
         const intSched = calculateLoanInterestSchedule(targetLoan, m ? m.name : '');
         
-        const currentInterestOwed = intSched.pendingInterest + (intSched.isThisMonthEmiPaid ? 0 : intSched.monthlyInterest);
+        const currentInterestOwed = toRoundRupees(intSched.pendingInterest + (intSched.isThisMonthEmiPaid ? 0 : intSched.monthlyInterest));
 
         interestRateLbl.textContent = `${rate}% (માસિક દર)`;
         interestAmtLbl.textContent = `₹${currentInterestOwed}`;
         
         // Auto-fill dynamic default amount to 1000 or outstanding balance + interest
-        const defaultAmt = Math.min(1000, targetLoan.currentBalance + currentInterestOwed);
+        const defaultAmt = Math.min(1000, toRoundRupees(targetLoan.currentBalance) + currentInterestOwed);
         document.getElementById('unified-amount-input').value = defaultAmt;
 
       } else if (category === 'savings') {
@@ -10180,14 +10305,12 @@
           const m = members.find(mem => mem.id === targetLoan.memberId);
           const intSched = calculateLoanInterestSchedule(targetLoan, m ? m.name : '');
           
-          const maxAllowedInterest = intSched.pendingInterest;
+          const maxAllowedInterest = toRoundRupees(intSched.pendingInterest);
+          const roundedLoanAmt = toRoundRupees(amount);
           
           // Allocation: Interest first (up to maxAllowed), then Principal
-          const interestAmtPaise = Math.min(amountPaise, toPaise(maxAllowedInterest));
-          const principalAmtPaise = amountPaise - interestAmtPaise;
-          
-          const interestAmt = fromPaise(interestAmtPaise);
-          const principalAmt = fromPaise(principalAmtPaise);
+          const interestAmt = Math.min(roundedLoanAmt, maxAllowedInterest);
+          const principalAmt = roundedLoanAmt - interestAmt;
 
           if (principalAmt > targetLoan.currentBalance) {
             alert(`ભૂલ! ફક્ત ₹${targetLoan.currentBalance.toLocaleString()} મુદ્દલ બાકી છે. તમે ₹${principalAmt.toLocaleString()} મુદ્દલ ભરવા માંગો છો.`);
