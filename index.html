@@ -677,12 +677,19 @@
     const CURRENCY_FACTOR = 100;
     function toPaise(val) { return Math.round((parseFloat(val) || 0) * CURRENCY_FACTOR); }
     function fromPaise(paise) { return paise / CURRENCY_FACTOR; }
-    function toRoundRupees(val) { return Math.round(parseFloat(val) || 0); }
-    function roundPaiseToRupee(paise) { return Math.round((Number(paise) || 0) / CURRENCY_FACTOR) * CURRENCY_FACTOR; }
+    function toRoundRupees(val) {
+      const n = parseFloat(val) || 0;
+      return n >= 0 ? Math.floor(n + 1e-6) : Math.ceil(n - 1e-6);
+    }
+    function roundPaiseToRupee(paise) {
+      const r = (Number(paise) || 0) / CURRENCY_FACTOR;
+      return (r >= 0 ? Math.floor(r + 1e-6) : Math.ceil(r - 1e-6)) * CURRENCY_FACTOR;
+    }
     function addMoney(a, b) { return toPaise(a) + toPaise(b); }
     function subMoney(a, b) { return toPaise(a) - toPaise(b); }
     function formatMoney(paise) { 
-        return Math.round((paise || 0) / CURRENCY_FACTOR).toLocaleString('en-IN'); 
+        const r = (Number(paise) || 0) / CURRENCY_FACTOR;
+        return (r >= 0 ? Math.floor(r + 1e-6) : Math.ceil(r - 1e-6)).toLocaleString('en-IN'); 
     }
   </script>
   
@@ -2887,7 +2894,7 @@
       // AUTO-LOAD FROM GOOGLE SHEETS IF LOCAL STORAGE IS EMPTY (New Browser Session / Profile)
       if (members.length === 0 && shares.length === 0 && getActiveSheetUrl()) {
         setTimeout(() => {
-          if (typeof window.fetchFromGoogleSheet === 'function') {
+          if (!isFetchingFromDb && !isInitialDataFetchedFromDb && typeof window.fetchFromGoogleSheet === 'function') {
             window.fetchFromGoogleSheet(true);
           }
         }, 300);
@@ -2993,6 +3000,9 @@
     let hasPendingSync = false;
     let isSettingsSyncedFromDb = false;
     let hasAdminEditedSettings = false;
+    let isInitialDataFetchedFromDb = !getActiveSheetUrl();
+    let isFetchingFromDb = false;
+    let activeFetchSeq = 0;
 
     function updateSyncStatusUI(status, message) {
       const badge = document.getElementById('cloud-sync-status-badge');
@@ -3035,6 +3045,19 @@
         return;
       }
 
+      // Startup & Login Fetch Lock: એપ ખૂલે કે લૉગિન થાય ત્યારે શીટમાંથી ડેટા લોડ ન થાય ત્યાં સુધી કોઈ જૂનો ડેટા અપલોડ (syncAll) ન થાય
+      if (!isInitialDataFetchedFromDb || isFetchingFromDb) {
+        if (syncDebounceTimer) {
+          clearTimeout(syncDebounceTimer);
+          syncDebounceTimer = null;
+        }
+        updateSyncStatusUI('syncing', 'શીટમાંથી ડેટા લોડ થયા પછી જ અપલોડ થશે...');
+        if (force) {
+          alert('શીટમાંથી ડેટા હજી લોડ થઈ રહ્યો છે અથવા લોડ થયો નથી!\nસુરક્ષા માટે જ્યાં સુધી ગૂગલ શીટમાંથી ડેટા લોડ ન થાય ત્યાં સુધી અપલોડ (syncAll) રોકવામાં આવેલ છે.');
+        }
+        return;
+      }
+
       // Safeguard: Prevent accidental background overwrite of Google Sheets if local state is completely empty
       if (!force && members.length === 0 && shares.length === 0 && loans.length === 0 && transactions.length === 0) {
         updateSyncStatusUI('idle', 'ઓટો-સિન્ક સ્થાપિત (લોકલ ડેટા ખાલી છે)');
@@ -3046,6 +3069,9 @@
       const delay = force ? 0 : 150; // Ultra-fast response: 0ms on explicit trigger, 150ms tight debounce for auto-save
 
       syncDebounceTimer = setTimeout(() => {
+        if (!isInitialDataFetchedFromDb || isFetchingFromDb) {
+          return;
+        }
         if (isSyncing) {
           hasPendingSync = true;
           return;
@@ -3171,9 +3197,18 @@
     window.fetchFromGoogleSheet = function(silent = false) {
       const url = getActiveSheetUrl();
       if (!url) {
+        isInitialDataFetchedFromDb = true;
+        isFetchingFromDb = false;
         if (!silent) alert('ગૂગલ શીટ Web App URL સેટ નથી!');
         return;
       }
+
+      if (syncDebounceTimer) {
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = null;
+      }
+      const reqSeq = ++activeFetchSeq;
+      isFetchingFromDb = true;
 
       if (!silent) updateSyncStatusUI('syncing', 'ગૂગલ શીટમાંથી ડેટા લોડ થઈ રહ્યો છે...');
 
@@ -3181,6 +3216,8 @@
       fetch(fetchUrl)
         .then(res => res.json())
         .then(result => {
+          if (reqSeq !== activeFetchSeq) return;
+          isFetchingFromDb = false;
           if (result && result.status === 'success' && result.data) {
             const d = result.data;
             let updated = false;
@@ -3293,15 +3330,21 @@
             const timeStr = new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             localStorage.setItem(DB_KEYS.lastSync, `${new Date().toLocaleDateString('gu-IN')} ${timeStr}`);
 
+            isInitialDataFetchedFromDb = true;
             saveToLocalStorage(true);
             if (updated) {
               renderAllViews();
             }
             updateSyncStatusUI('success', `શીટમાંથી અપડેટ: ${timeStr}`);
             if (!silent) alert('ગૂગલ શીટમાંથી તમામ ટેબ્સનો ડેટા સફળતાપૂર્વક લોડ થઈ ગયો છે!');
+          } else {
+            updateSyncStatusUI('error', 'શીટમાંથી ડેટા લોડ થયો નથી - અપલોડ લૉક ચાલુ');
           }
         })
         .catch(err => {
+          if (reqSeq !== activeFetchSeq) return;
+          isFetchingFromDb = false;
+          updateSyncStatusUI('error', 'શીટમાંથી ડેટા લોડ થયો નથી - અપલોડ લૉક ચાલુ');
           if (!silent) alert('ગૂગલ શીટમાંથી ડેટા લાવવામાં ક્ષતિ આવી: ' + err.message);
         });
     };
@@ -3530,6 +3573,10 @@
         };
         localStorage.setItem('bcs_auth_user', JSON.stringify(currentAuthUser));
         applyAuth();
+        if (getActiveSheetUrl()) {
+          isInitialDataFetchedFromDb = false;
+          fetchFromGoogleSheet(true);
+        }
       } else {
         if (memberErr) {
           memberErr.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>મોબાઈલ નંબર <b>${rawPhone}</b> સોસાયટીમાં નોંધાયેલ નથી! કૃપા કરીને સાચો નંબર નાખો અથવા એડમિનનો સંપર્ક કરો.</span>`;
@@ -3653,6 +3700,7 @@
 
       applyAuth();
       if (getActiveSheetUrl()) {
+        isInitialDataFetchedFromDb = false;
         fetchFromGoogleSheet(true);
       }
       // Show admin welcome banner for 3 seconds then auto-remove
@@ -3803,6 +3851,13 @@
       const adminPassInp = document.getElementById('input-admin-login-pass');
       if (adminPassInp) adminPassInp.value = '';
       closeSideMenu();
+      if (syncDebounceTimer) {
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = null;
+      }
+      if (getActiveSheetUrl()) {
+        isInitialDataFetchedFromDb = false;
+      }
       applyAuth();
     };
 
@@ -3963,7 +4018,7 @@
         const bName = borrower ? borrower.name : '';
         const intSched = calculateLoanInterestSchedule(loan, bName);
         if (intSched && typeof intSched.currentBalance === 'number' && !isNaN(intSched.currentBalance)) {
-          loan.currentBalance = Math.round(intSched.currentBalance);
+          loan.currentBalance = toRoundRupees(intSched.currentBalance);
           if (loan.currentBalance <= 0) {
             loan.currentBalance = 0;
             loan.status = 'repaid';
@@ -3987,10 +4042,10 @@
           const bal = (intSched && typeof intSched.currentBalance === 'number' && !isNaN(intSched.currentBalance))
             ? intSched.currentBalance
             : (Number(loan.currentBalance) || 0);
-          loan.currentBalance = Math.round(bal);
+          loan.currentBalance = toRoundRupees(bal);
           return sum + loan.currentBalance;
         }, 0);
-      return Math.round(total);
+      return toRoundRupees(total);
     }
 
     function getMemberTransactions(memberName) {
@@ -4005,7 +4060,7 @@
       const bName = borrower ? borrower.name : 'Unknown';
 
       const intSched = calculateLoanInterestSchedule(targetLoan, bName);
-      const mInterest = Math.round(intSched.monthlyInterest || (targetLoan.currentBalance * (targetLoan.interestRate / 100)));
+      const mInterest = toRoundRupees(intSched.monthlyInterest || (targetLoan.currentBalance * (targetLoan.interestRate / 100)));
       
       let principal = toRoundRupees(principalInput);
       let interest = toRoundRupees(interestInput);
@@ -4019,9 +4074,9 @@
       }
 
       // Update basic balance
-      targetLoan.currentBalance = Math.max(0, Math.round(targetLoan.currentBalance - principal));
+      targetLoan.currentBalance = Math.max(0, toRoundRupees(targetLoan.currentBalance - principal));
       if (interest > 0) {
-        targetLoan.totalInterestPaid = Math.round((targetLoan.totalInterestPaid || 0) + interest);
+        targetLoan.totalInterestPaid = toRoundRupees((targetLoan.totalInterestPaid || 0) + interest);
       }
       if (targetLoan.currentBalance === 0) {
         targetLoan.status = 'repaid';
@@ -4270,6 +4325,7 @@
             const stepMonthlyBase = roundPaiseToRupee(Math.max(0, balTrackerPaise) * (rate / 100));
 
             paidEmiLog.push({
+              txId: t.id,
               date: item.normDate,
               amount: fromPaise(amtP),
               interestPaid: fromPaise(toInt),
@@ -4579,7 +4635,7 @@
       loan.status = 'closed';
       loan.closedDate = todayStr;
       loan.currentBalance = 0;
-      loan.totalInterestPaid = Math.round((loan.totalInterestPaid || 0) + Math.max(0, roundedSettlementAmt - (loan.principalAmount - loan.currentBalance)));
+      loan.totalInterestPaid = toRoundRupees((loan.totalInterestPaid || 0) + Math.max(0, roundedSettlementAmt - (loan.principalAmount - loan.currentBalance)));
 
       saveToLocalStorage();
       renderAllViews();
@@ -5058,7 +5114,7 @@
       const totalSavEl = document.getElementById('mem-dash-total-savings');
       if (totalSavEl) totalSavEl.textContent = `₹${totalSavingsPaid.toLocaleString('en-IN')}`;
       const loanBalEl = document.getElementById('mem-dash-loan-balance');
-      if (loanBalEl) loanBalEl.textContent = `₹${Math.round(memberDisplayLoanBal).toLocaleString('en-IN')}`;
+      if (loanBalEl) loanBalEl.textContent = `₹${toRoundRupees(memberDisplayLoanBal).toLocaleString('en-IN')}`;
       const loanRateEl = document.getElementById('mem-dash-loan-rate');
       if (loanRateEl) {
         loanRateEl.textContent = memberActiveLoans.length > 0 
@@ -5152,7 +5208,7 @@
                   ${isGuj ? `આ સભ્ય પાસે કુલ ${memberActiveLoans.length} સક્રિય લોન છે.` : `This member has ${memberActiveLoans.length} active loans.`}
                 </div>
               </div>
-              <strong style="font-size: 16px; color: #7e22ce; font-weight: 900;">₹${Math.round(memberDisplayLoanBal).toLocaleString('en-IN')}</strong>
+              <strong style="font-size: 16px; color: #7e22ce; font-weight: 900;">₹${toRoundRupees(memberDisplayLoanBal).toLocaleString('en-IN')}</strong>
             </div>
           ` : '';
 
@@ -5206,15 +5262,15 @@
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center;">
                   <div style="background: #ffffff; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
                     <span style="font-size: 9px; color: #64748b; display: block;">મૂળ લોન</span>
-                    <strong style="font-size: 11px; color: #383644;">₹${Math.round(activeLoan.principalAmount).toLocaleString('en-IN')}</strong>
+                    <strong style="font-size: 11px; color: #383644;">₹${toRoundRupees(activeLoan.principalAmount).toLocaleString('en-IN')}</strong>
                   </div>
                   <div style="background: #ffffff; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
                     <span style="font-size: 9px; color: #64748b; display: block;">${viewData.isInterestDeferred ? (isGuj ? 'ભરેલ રકમ' : 'Total Paid') : (isGuj ? 'ભરેલ મુદ્દલ' : 'Principal Paid')}</span>
-                    <strong style="font-size: 11px; color: #059669;">₹${Math.round(prinPaid).toLocaleString('en-IN')}</strong>
+                    <strong style="font-size: 11px; color: #059669;">₹${toRoundRupees(prinPaid).toLocaleString('en-IN')}</strong>
                   </div>
                   <div style="background: #ffffff; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
                     <span style="font-size: 9px; color: #64748b; display: block;">${viewData.isEarlyInterestOnly ? (isGuj ? 'બાકી વ્યાજ (ચૂકવવાપાત્ર)' : 'Remaining Interest') : (isGuj ? 'કુલ ચૂકવવાપાત્ર' : 'Total Payable')}</span>
-                    <strong style="font-size: 11px; color: #dc2626;">₹${Math.round(viewData.displayPayable).toLocaleString('en-IN')}</strong>
+                    <strong style="font-size: 11px; color: #dc2626;">₹${toRoundRupees(viewData.displayPayable).toLocaleString('en-IN')}</strong>
                   </div>
                 </div>
 
@@ -5225,7 +5281,7 @@
                       ? (isGuj ? '૬ માસ પહેલાં લોન પૂર્ણ — ચાલુ માસ મુજબ બાકી વ્યાજ:' : 'Cleared Before 6 Months — Remaining Interest:')
                       : (isGuj ? 'દર્શાવેલ લોન રકમ (6-માસિક ચક્ર):' : 'Displayed Loan Amount (6-Month Cycle):')}
                   </span>
-                  <strong style="color: #b45309; font-size: 11px;">₹${Math.round(viewData.displayPayable).toLocaleString('en-IN')}</strong>
+                  <strong style="color: #b45309; font-size: 11px;">₹${toRoundRupees(viewData.displayPayable).toLocaleString('en-IN')}</strong>
                 </div>
 
                 <!-- Total Paid EMIs Row -->
@@ -5253,12 +5309,12 @@
                         ${viewData.emiLog && viewData.emiLog.length > 0 ? viewData.emiLog.map(l => `
                           <tr>
                             <td style="padding: 6px; border-bottom: 1px solid #f1f5f9; font-size: 9px;">${l.date}</td>
-                            <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; font-weight: 800; font-size: 9.5px; color: #383644;">₹${Math.round(l.amount || 0).toLocaleString('en-IN')}</td>
+                            <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; font-weight: 800; font-size: 9.5px; color: #383644;">₹${toRoundRupees(l.amount || 0).toLocaleString('en-IN')}</td>
                             <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; color: #059669; font-size: 9px;">
-                              ₹${Math.round(l.principalPaid || 0).toLocaleString('en-IN')}
-                              ${!viewData.isInterestDeferred && (l.interestPaid || 0) > 0 ? `<div style="font-size: 8px; color: #2563eb;">વ્યાજ: ₹${Math.round(l.interestPaid || 0).toLocaleString('en-IN')}</div>` : ''}
+                              ₹${toRoundRupees(l.principalPaid || 0).toLocaleString('en-IN')}
+                              ${!viewData.isInterestDeferred && toRoundRupees(l.interestPaid || 0) > 0 ? `<div style="font-size: 8px; color: #2563eb;">વ્યાજ: ₹${toRoundRupees(l.interestPaid || 0).toLocaleString('en-IN')}</div>` : ''}
                             </td>
-                            <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; color: #dc2626; font-weight: 700; font-size: 9.5px;">₹${Math.round(l.remainingBalance || 0).toLocaleString('en-IN')}</td>
+                            <td style="padding: 6px; text-align: right; border-bottom: 1px solid #f1f5f9; color: #dc2626; font-weight: 700; font-size: 9.5px;">₹${toRoundRupees(l.remainingBalance || 0).toLocaleString('en-IN')}</td>
                           </tr>
                         `).join('') : '<tr><td colspan="4" style="padding: 10px; text-align: center; color: #64748b;">કોઈ હપ્તો જમા નથી</td></tr>'}
                       </tbody>
@@ -5405,7 +5461,7 @@
       // Update bank balance display fields
       const balances = calculateBankBalances();
       const totalBankBal = balances.bank1 + balances.bank2 + balances.bank3;
-      const mainTotalFundVal = Math.round(totalOutstanding + totalBankBal);
+      const mainTotalFundVal = toRoundRupees(totalOutstanding + totalBankBal);
       const mainTotalFundEl = document.getElementById('stat-main-total-fund');
       if (mainTotalFundEl) {
         mainTotalFundEl.textContent = `₹${mainTotalFundVal.toLocaleString('en-IN')}`;
@@ -5431,35 +5487,28 @@
         bank3BalEl.textContent = `₹${balances.bank3.toLocaleString('en-IN')}`;
       }
 
-      // Calculate Revenue & Expenses
+      // Calculate Revenue & Expenses (strictly integer, using selected date filter)
       const filtered = transactions.filter(t => t.type !== 'bank_transfer' && t.type !== 'loan_disbursal');
-      const allTxInterest = filtered
-        .filter(t => t.type === 'interest_payment')
-        .reduce((sum, t) => sum + (t.amount || 0), 0);
-      const allEntriesInterest = monthlyEntries
-        .reduce((sum, e) => sum + (e.interestPaid || 0), 0);
-      const allLoansInterest = loans
-        .reduce((sum, l) => sum + (l.totalInterestPaid || 0), 0);
-      const totalInterestCollected = Math.max(allTxInterest, allEntriesInterest, allLoansInterest);
+      const totalInterestCollected = getLoanInterestCollectedInRange(null, null);
 
-      const totalBankInterest = filtered
+      const totalBankInterest = toRoundRupees(filtered
         .filter(t => t.type === 'bank_interest')
-        .reduce((sum, t) => sum + t.amount, 0);
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
 
-      const totalDonations = filtered
+      const totalDonations = toRoundRupees(filtered
         .filter(t => t.type === 'other_income' && !t.id.includes('share') && !(t.description || '').includes('શેર'))
-        .reduce((sum, t) => sum + t.amount, 0);
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
 
-      const totalKedavliFund = filtered
+      const totalKedavliFund = toRoundRupees(filtered
         .filter(t => t.type === 'kedavli_fund')
-        .reduce((sum, t) => sum + t.amount, 0);
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
 
-      const totalExpenses = filtered
+      const totalExpenses = toRoundRupees(filtered
         .filter(t => t.type === 'other_expense')
-        .reduce((sum, t) => sum + t.amount, 0);
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
 
       // Net Profit = Collected Interest + Bank Interest - Society Expenses
-      const netProfit = totalInterestCollected + totalBankInterest - totalExpenses;
+      const netProfit = toRoundRupees(totalInterestCollected + totalBankInterest - totalExpenses);
 
       const totalInterestEl = document.getElementById('dash-total-interest');
       if (totalInterestEl) {
@@ -5489,6 +5538,11 @@
       const netProfitEl = document.getElementById('dash-net-profit');
       if (netProfitEl) {
         netProfitEl.textContent = `₹${netProfit.toLocaleString('en-IN')}`;
+      }
+
+      // Apply currently selected Revenue & Profit Analysis date filter (e.g. Custom / This Month / All)
+      if (document.getElementById('revenue-filter')) {
+        updateRevenueFilters();
       }
 
       // Display dynamic financial rules in middle dashboard card
@@ -5522,29 +5576,68 @@
       updateSliderCalculator();
     }
 
-    function calculateRevenue(transactionsList) {
+    function getLoanInterestCollectedInRange(startDate, endDate) {
+      const matchedLoanTxIds = new Set();
+      let scheduleInterestTotal = 0;
+
+      const isDateInRange = (dStr) => {
+        const d = normalizeDateStr(dStr);
+        if (!d) return !startDate && !endDate;
+        if (startDate && d < startDate) return false;
+        if (endDate && d > endDate) return false;
+        return true;
+      };
+
+      loans.forEach(loan => {
+        if (!loan) return;
+        const m = members.find(mem => mem.id === loan.memberId);
+        const sched = calculateLoanInterestSchedule(loan, m ? m.name : '');
+        if (sched && Array.isArray(sched.paidEmiLog)) {
+          sched.paidEmiLog.forEach(item => {
+            if (item.txId) matchedLoanTxIds.add(item.txId);
+            if (isDateInRange(item.date)) {
+              scheduleInterestTotal += toRoundRupees(item.interestPaid || 0);
+            }
+          });
+        }
+      });
+
+      const unmatchedTxInterest = transactions
+        .filter(t => t.type === 'interest_payment' && !matchedLoanTxIds.has(t.id) && isDateInRange(t.date))
+        .reduce((sum, t) => sum + toRoundRupees(t.amount || 0), 0);
+
+      let totalInt = toRoundRupees(scheduleInterestTotal + unmatchedTxInterest);
+
+      if (totalInt === 0 && !startDate && !endDate) {
+        const allEntriesInterest = monthlyEntries.reduce((sum, e) => sum + toRoundRupees(e.interestPaid || 0), 0);
+        const allLoansInterest = loans.reduce((sum, l) => sum + toRoundRupees(l.totalInterestPaid || 0), 0);
+        totalInt = Math.max(allEntriesInterest, allLoansInterest);
+      }
+
+      return toRoundRupees(totalInt);
+    }
+
+    function calculateRevenue(transactionsList, startDate, endDate) {
       const filtered = transactionsList.filter(t => t.type !== 'bank_transfer' && t.type !== 'loan_disbursal');
-      const totalInterestCollected = filtered
-        .filter(t => t.type === 'interest_payment')
-        .reduce((sum, t) => sum + t.amount, 0);
+      const totalInterestCollected = getLoanInterestCollectedInRange(startDate || null, endDate || null);
 
-      const totalBankInterest = filtered
+      const totalBankInterest = toRoundRupees(filtered
         .filter(t => t.type === 'bank_interest')
-        .reduce((sum, t) => sum + t.amount, 0);
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
 
-      const totalDonations = filtered
+      const totalDonations = toRoundRupees(filtered
         .filter(t => t.type === 'other_income' && (t.description || '').toLowerCase().includes('દાન'))
-        .reduce((sum, t) => sum + t.amount, 0);
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
 
-      const totalKedavliFund = filtered
+      const totalKedavliFund = toRoundRupees(filtered
         .filter(t => t.type === 'kedavli_fund')
-        .reduce((sum, t) => sum + t.amount, 0);
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
 
-      const totalExpenses = filtered
+      const totalExpenses = toRoundRupees(filtered
         .filter(t => t.type === 'other_expense')
-        .reduce((sum, t) => sum + t.amount, 0);
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
 
-      const netProfit = totalInterestCollected + totalBankInterest - totalExpenses;
+      const netProfit = toRoundRupees(totalInterestCollected + totalBankInterest - totalExpenses);
       return { totalInterestCollected, totalBankInterest, totalDonations, totalKedavliFund, totalExpenses, netProfit };
     }
 
@@ -5553,7 +5646,7 @@
       const customInputs = document.getElementById('custom-date-inputs');
       customInputs.classList.toggle('hidden', filter !== 'custom');
       
-      let startDate, endDate;
+      let startDate = null, endDate = null;
       const now = new Date();
       if (filter === 'today') {
         startDate = endDate = now.toISOString().split('T')[0];
@@ -5566,16 +5659,22 @@
         startDate = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
       } else if (filter === 'custom') {
-        startDate = document.getElementById('revenue-start-date').value;
-        endDate = document.getElementById('revenue-end-date').value;
+        startDate = normalizeDateStr(document.getElementById('revenue-start-date').value) || null;
+        endDate = normalizeDateStr(document.getElementById('revenue-end-date').value) || null;
       }
 
       let filteredTransactions = transactions;
-      if (filter !== 'all' && startDate && endDate) {
-        filteredTransactions = transactions.filter(t => t.date >= startDate && t.date <= endDate);
+      if (filter !== 'all' && (startDate || endDate)) {
+        filteredTransactions = transactions.filter(t => {
+          const d = normalizeDateStr(t.date);
+          if (!d) return false;
+          if (startDate && d < startDate) return false;
+          if (endDate && d > endDate) return false;
+          return true;
+        });
       }
 
-      const { totalInterestCollected, totalBankInterest, totalDonations, totalKedavliFund, totalExpenses, netProfit } = calculateRevenue(filteredTransactions);
+      const { totalInterestCollected, totalBankInterest, totalDonations, totalKedavliFund, totalExpenses, netProfit } = calculateRevenue(filteredTransactions, startDate, endDate);
       
       document.getElementById('dash-total-interest').textContent = `₹${totalInterestCollected.toLocaleString('en-IN')}`;
       document.getElementById('dash-total-bank-interest').textContent = `₹${totalBankInterest.toLocaleString('en-IN')}`;
@@ -6513,7 +6612,7 @@
         const m = members.find(mem => mem.id === sh.memberId);
         const activeLoan = m ? (loans.find(l => l.memberId === m.id && l.status === 'active' && l.shareId === sh.id) || loans.find(l => l.memberId === m.id && l.status === 'active' && (!l.shareId || l.shareId === 'all'))) : null;
         const rate = activeLoan ? parseSafeInterestRate(activeLoan.interestRate, 1.0) : 1.0;
-        const autoInterest = activeLoan ? Math.round(activeLoan.currentBalance * (rate / 100)) : 0;
+        const autoInterest = activeLoan ? toRoundRupees(activeLoan.currentBalance * (rate / 100)) : 0;
         const existingEntry = monthlyEntries.find(e => e.monthCode === selectedMonth && e.shareId === sh.id);
 
         return { sh, m, activeLoan, autoInterest, existingEntry };
@@ -6641,7 +6740,7 @@
       const rows = activeShares.map(sh => {
         const m = members.find(mem => mem.id === sh.memberId);
         const activeLoan = m ? (loans.find(l => l.memberId === m.id && l.status === 'active' && l.shareId === sh.id) || loans.find(l => l.memberId === m.id && l.status === 'active' && (!l.shareId || l.shareId === 'all'))) : null;
-        const autoInterest = activeLoan ? Math.round(activeLoan.currentBalance * 0.01) : 0;
+        const autoInterest = activeLoan ? toRoundRupees(activeLoan.currentBalance * 0.01) : 0;
         const existingEntry = monthlyEntries.find(e => e.monthCode === selectedMonth && e.shareId === sh.id);
 
         return { sh, m, activeLoan, autoInterest, existingEntry };
@@ -7459,32 +7558,38 @@
         const rows = activeL.map(l => {
           const m = members.find(mem => mem.id === l.memberId);
           const mShares = shares.filter(s => s.memberId === l.memberId && s.status === 'active');
-          const mSavings = getMemberSavings(l.memberId);
+          const mSavings = toRoundRupees(getMemberSavings(l.memberId));
           const shareValue = mShares.length * getCurrentShareValue();
           const intSched = calculateLoanInterestSchedule(l, m ? m.name : '', filterTargetMonthCode);
-          const currentBalanceVal = intSched.currentBalance !== undefined ? intSched.currentBalance : l.currentBalance;
-          const totalPaid = Math.max(0, l.principalAmount - currentBalanceVal);
-          const totalInterestPaid = intSched.totalInterestPaid || 0;
+          const loanPrincipalVal = toRoundRupees(l.principalAmount);
+          const currentBalanceVal = toRoundRupees(intSched.currentBalance !== undefined ? intSched.currentBalance : l.currentBalance);
+          const totalPaid = Math.max(0, loanPrincipalVal - currentBalanceVal);
+          const totalInterestPaid = toRoundRupees(intSched.totalInterestPaid || 0);
+          const pendingIntVal = toRoundRupees(intSched.pendingInterest || 0);
+          const totalDueVal = toRoundRupees(intSched.totalDueWithInterest || 0);
+          const thisMonthIntVal = toRoundRupees(intSched.thisMonthInterestPaid || intSched.monthlyInterest || 0);
+          const thisMonthPaidSumVal = toRoundRupees(intSched.thisMonthInterestPaid || (intSched.isThisMonthEmiPaid ? intSched.monthlyInterest : 0));
+          const nextMonthIntVal = toRoundRupees(intSched.nextMonthInterest || 0);
           const memberActiveLoans = allActiveL.filter(loan => loan.memberId === l.memberId);
           const hasMultipleLoans = memberActiveLoans.length > 1;
           const memberTotalBal = memberActiveLoans.reduce((sum, loan) => {
             const subSched = calculateLoanInterestSchedule(loan, m ? m.name : '', filterTargetMonthCode);
-            return sum + (subSched.currentBalance !== undefined ? subSched.currentBalance : loan.currentBalance);
+            return sum + toRoundRupees(subSched.currentBalance !== undefined ? subSched.currentBalance : loan.currentBalance);
           }, 0);
           const loanIndex = memberActiveLoans.findIndex(loan => loan.id === l.id) + 1;
 
           grandShares += mShares.length;
           grandSavings += mSavings;
           grandShareValue += shareValue;
-          grandLoan += l.principalAmount;
+          grandLoan += loanPrincipalVal;
           grandPaid += totalPaid;
           grandBalance += currentBalanceVal;
           grandInterest += totalInterestPaid;
           grandInterestPaid += totalInterestPaid;
-          grandThisMonthInt += (intSched.thisMonthInterestPaid || (intSched.isThisMonthEmiPaid ? intSched.monthlyInterest : 0));
-          grandNextMonthInt += intSched.nextMonthInterest;
-          grandPendingInt += intSched.pendingInterest;
-          grandTotalDue += intSched.totalDueWithInterest;
+          grandThisMonthInt += thisMonthPaidSumVal;
+          grandNextMonthInt += nextMonthIntVal;
+          grandPendingInt += pendingIntVal;
+          grandTotalDue += totalDueVal;
 
           // Find last EMI payment transaction for this member
           const mName = m ? m.name : '';
@@ -7496,8 +7601,9 @@
           let lastEmiTime = "-";
 
           if (lastTx) {
-            lastEmiAmount = `₹${lastTx.amount.toLocaleString()}`;
-            grandLastEmi += lastTx.amount;
+            const lastAmtInt = toRoundRupees(lastTx.amount || 0);
+            lastEmiAmount = `₹${lastAmtInt.toLocaleString()}`;
+            grandLastEmi += lastAmtInt;
             try {
               lastEmiDate = new Date(lastTx.date).toLocaleDateString('gu-IN');
             } catch (e) {
@@ -7536,7 +7642,7 @@
                 ${l.shareId ? `૧ શેર <span style="font-size: 7px; color: #6366f1; display: block;">(${l.shareNumber || 'વ્યક્તિગત'})</span>` : `${mShares.length} શેર`}
               </td>
               <td style="padding: 6px 4px; text-align: right; color: #383644; font-weight: 600; font-size: 8.5px;">
-                ${l.principalAmount.toLocaleString()}
+                ${loanPrincipalVal.toLocaleString()}
               </td>
               <td style="padding: 6px 4px; text-align: right; color: #059669; font-weight: bold; font-size: 8.5px;">
                 ${totalPaid.toLocaleString()}
@@ -7549,23 +7655,23 @@
                 ₹${totalInterestPaid.toLocaleString()}
               </td>
               <td style="padding: 6px 4px; text-align: right; white-space: nowrap; font-size: 8px;">
-                ${intSched.pendingInterest > 0 
-                  ? `<div style="color: #dc2626; font-weight: 700; font-size: 7.5px;">+₹${intSched.pendingInterest.toLocaleString()} (${intSched.unpaidMonths}M)</div>` 
+                ${pendingIntVal > 0 
+                  ? `<div style="color: #dc2626; font-weight: 700; font-size: 7.5px;">+₹${pendingIntVal.toLocaleString()} (${intSched.unpaidMonths}M)</div>` 
                   : '<div style="color: #059669; font-size: 7.5px;">-</div>'}
-                <div style="color: #383644; font-weight: 800; font-size: 8.5px;">₹${intSched.totalDueWithInterest.toLocaleString()}</div>
+                <div style="color: #383644; font-weight: 800; font-size: 8.5px;">₹${totalDueVal.toLocaleString()}</div>
               </td>
               <td style="padding: 6px 4px; text-align: center; white-space: nowrap; font-size: 8px;">
-                <div style="color: ${intSched.isThisMonthEmiPaid ? '#047857' : '#dc2626'}; font-weight: bold; font-size: 8.5px;">₹${(intSched.thisMonthInterestPaid || intSched.monthlyInterest).toLocaleString()}</div>
+                <div style="color: ${intSched.isThisMonthEmiPaid ? '#047857' : '#dc2626'}; font-weight: bold; font-size: 8.5px;">₹${thisMonthIntVal.toLocaleString()}</div>
                 ${intSched.isThisMonthEmiPaid 
                   ? `<span style="color: #047857; background-color: #ecfdf5; padding: 1px 4px; border-radius: 4px; font-size: 7px; font-weight: 700; border: 1px solid #a7f3d0; display: inline-block; margin-top: 1px;">✓ જમા${intSched.prePaidMonths > 0 ? ` (${intSched.prePaidMonths} M)` : ''}</span>`
                   : `<span style="color: #dc2626; background-color: #fef2f2; padding: 1px 4px; border-radius: 4px; font-size: 7px; font-weight: 700; border: 1px solid #fecaca; display: inline-block; margin-top: 1px;">${intSched.unpaidMonths > 1 ? intSched.unpaidMonths + 'M બાકી' : 'બાકી'}</span>`}
               </td>
               <td style="padding: 6px 4px; text-align: center; white-space: nowrap; font-size: 8px;">
-                <div style="color: #2563eb; font-weight: 800; font-size: 8.5px;">₹${intSched.nextMonthInterest.toLocaleString()}</div>
+                <div style="color: #2563eb; font-weight: 800; font-size: 8.5px;">₹${nextMonthIntVal.toLocaleString()}</div>
                 <span style="color: #6b7280; font-size: 6.5px; display: block;">${intSched.rate === 0 ? '0% (વ્યાજ વગર)' : `દર (${intSched.rate}%)`}</span>
               </td>
               <td style="padding: 6px 4px; text-align: right; color: #383644; font-weight: bold; font-size: 8.5px;">
-                ${lastTx ? lastTx.amount.toLocaleString() : '-'}
+                ${lastTx ? toRoundRupees(lastTx.amount || 0).toLocaleString() : '-'}
               </td>
               <td style="padding: 6px 4px; text-align: center; color: #4b5563; white-space: nowrap; font-size: 8px;">
                 ${lastEmiDate}
@@ -7603,14 +7709,14 @@
                 <tr style="background-color: #f9fafb; border-top: 2px solid #e5e7eb; font-weight: 700; color: #383644;">
                   <td style="padding: 8px 4px; text-align: left; font-weight: 700;">કુલ સરવાળો (Total)</td>
                   <td style="padding: 8px 4px; text-align: center; font-weight: 700; color: #2563eb;">${grandShares}</td>
-                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #383644;">${grandLoan.toLocaleString()}</td>
-                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #059669;">${grandPaid.toLocaleString()}</td>
-                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #dc2626;">${grandBalance.toLocaleString()}</td>
-                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #7c2d12;">₹${grandInterestPaid.toLocaleString()}</td>
-                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #b91c1c;">₹${grandTotalDue.toLocaleString()}</td>
-                  <td style="padding: 8px 4px; text-align: center; font-weight: 700; color: #047857;">₹${grandThisMonthInt.toLocaleString()}</td>
-                  <td style="padding: 8px 4px; text-align: center; font-weight: 700; color: #2563eb;">₹${grandNextMonthInt.toLocaleString()}/માસ</td>
-                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #383644;">${grandLastEmi > 0 ? grandLastEmi.toLocaleString() : '-'}</td>
+                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #383644;">${toRoundRupees(grandLoan).toLocaleString()}</td>
+                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #059669;">${toRoundRupees(grandPaid).toLocaleString()}</td>
+                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #dc2626;">${toRoundRupees(grandBalance).toLocaleString()}</td>
+                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #7c2d12;">₹${toRoundRupees(grandInterestPaid).toLocaleString()}</td>
+                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #b91c1c;">₹${toRoundRupees(grandTotalDue).toLocaleString()}</td>
+                  <td style="padding: 8px 4px; text-align: center; font-weight: 700; color: #047857;">₹${toRoundRupees(grandThisMonthInt).toLocaleString()}</td>
+                  <td style="padding: 8px 4px; text-align: center; font-weight: 700; color: #2563eb;">₹${toRoundRupees(grandNextMonthInt).toLocaleString()}/માસ</td>
+                  <td style="padding: 8px 4px; text-align: right; font-weight: 700; color: #383644;">${grandLastEmi > 0 ? toRoundRupees(grandLastEmi).toLocaleString() : '-'}</td>
                   <td colspan="2" style="padding: 8px 4px; text-align: center; color: #6b7280; font-weight: normal;">-</td>
                 </tr>
               </tfoot>
@@ -7726,18 +7832,20 @@
         const m = members.find(mem => mem.id === l.memberId);
         const mShares = shares.filter(s => s.memberId === l.memberId && s.status === 'active');
         const intSched = calculateLoanInterestSchedule(l, m ? m.name : '');
-        const chaluInt = intSched.thisMonthInterestPaid || (intSched.isThisMonthEmiPaid ? intSched.monthlyInterest : 0) || intSched.monthlyInterest;
-        const nextInt = intSched.nextMonthInterest || 0;
-        const paidInt = intSched.totalInterestPaid || l.totalInterestPaid || 0;
-        const totalPaid = Math.max(0, l.principalAmount - intSched.currentBalance);
+        const chaluInt = toRoundRupees(intSched.thisMonthInterestPaid || (intSched.isThisMonthEmiPaid ? intSched.monthlyInterest : 0) || intSched.monthlyInterest);
+        const nextInt = toRoundRupees(intSched.nextMonthInterest || 0);
+        const paidInt = toRoundRupees(intSched.totalInterestPaid || l.totalInterestPaid || 0);
+        const loanPrinVal = toRoundRupees(l.principalAmount);
+        const curBalVal = toRoundRupees(intSched.currentBalance);
+        const totalPaid = Math.max(0, loanPrinVal - curBalVal);
 
         grandShares += mShares.length;
-        grandLoan += l.principalAmount;
+        grandLoan += loanPrinVal;
         grandChaluInt += chaluInt;
         grandNextInt += nextInt;
         grandPaidInt += paidInt;
         grandPaid += totalPaid;
-        grandBalance += intSched.currentBalance;
+        grandBalance += curBalVal;
 
         return `
           <tr style="border-bottom: 1px solid #e2e8f0; font-size: 11px;">
@@ -7749,7 +7857,7 @@
               ${mShares.length}
             </td>
             <td style="padding: 8px 10px; text-align: right; font-weight: 600; color: #383644;">
-              ₹${l.principalAmount.toLocaleString('en-IN')}
+              ₹${loanPrinVal.toLocaleString('en-IN')}
             </td>
             <td style="padding: 8px 10px; text-align: right; font-weight: 700; color: #047857;">
               ₹${chaluInt.toLocaleString('en-IN')}
@@ -7764,7 +7872,7 @@
               ₹${totalPaid.toLocaleString('en-IN')}
             </td>
             <td style="padding: 8px 10px; text-align: right; font-weight: 800; color: #dc2626;">
-              ₹${intSched.currentBalance.toLocaleString('en-IN')}
+              ₹${curBalVal.toLocaleString('en-IN')}
             </td>
           </tr>
         `;
@@ -10533,6 +10641,7 @@
 
     // Background fetch latest live data from Google Sheet on startup (silent, no flicker)
     if (getActiveSheetUrl()) {
+      isInitialDataFetchedFromDb = false;
       fetchFromGoogleSheet(true);
     }
 
@@ -10585,15 +10694,12 @@
       const curSavPerShare = getCurrentMonthlySavingsPerShare();
       const curLoanLimit = getCurrentLoanLimitPerShare();
 
-      const allTxInterest = transactions.filter(t => t.type === 'interest_payment').reduce((sum, t) => sum + (t.amount || 0), 0);
-      const allEntriesInterest = monthlyEntries.reduce((sum, e) => sum + (e.interestPaid || 0), 0);
-      const allLoansInterest = loans.reduce((sum, l) => sum + (l.totalInterestPaid || 0), 0);
-      const totalInterestCollected = Math.max(allTxInterest, allEntriesInterest, allLoansInterest);
+      const totalInterestCollected = getLoanInterestCollectedInRange(null, null);
 
-      const totalBankInterest = transactions.filter(t => t.type === 'bank_interest').reduce((sum, t) => sum + (t.amount || 0), 0);
-      const totalDonations = transactions.filter(t => t.type === 'other_income' && !t.id.includes('share') && !(t.description || '').includes('શેર')).reduce((sum, t) => sum + (t.amount || 0), 0);
-      const totalExpenses = transactions.filter(t => t.type === 'other_expense').reduce((sum, t) => sum + (t.amount || 0), 0);
-      const netProfit = totalInterestCollected + totalBankInterest - totalExpenses;
+      const totalBankInterest = toRoundRupees(transactions.filter(t => t.type === 'bank_interest').reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
+      const totalDonations = toRoundRupees(transactions.filter(t => t.type === 'other_income' && !t.id.includes('share') && !(t.description || '').includes('શેર')).reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
+      const totalExpenses = toRoundRupees(transactions.filter(t => t.type === 'other_expense').reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
+      const netProfit = toRoundRupees(totalInterestCollected + totalBankInterest - totalExpenses);
 
       // Populate Floating Modal UI
       document.getElementById('report-modal-main-fund').textContent = `₹${trustCash.toLocaleString('en-IN')}`;
@@ -10639,15 +10745,12 @@
       const curSavPerShare = getCurrentMonthlySavingsPerShare();
       const curLoanLimit = getCurrentLoanLimitPerShare();
 
-      const allTxInterest = transactions.filter(t => t.type === 'interest_payment').reduce((sum, t) => sum + (t.amount || 0), 0);
-      const allEntriesInterest = monthlyEntries.reduce((sum, e) => sum + (e.interestPaid || 0), 0);
-      const allLoansInterest = loans.reduce((sum, l) => sum + (l.totalInterestPaid || 0), 0);
-      const totalInterestCollected = Math.max(allTxInterest, allEntriesInterest, allLoansInterest);
+      const totalInterestCollected = getLoanInterestCollectedInRange(null, null);
 
-      const totalBankInterest = transactions.filter(t => t.type === 'bank_interest').reduce((sum, t) => sum + (t.amount || 0), 0);
-      const totalDonations = transactions.filter(t => t.type === 'other_income' && !t.id.includes('share') && !(t.description || '').includes('શેર')).reduce((sum, t) => sum + (t.amount || 0), 0);
-      const totalExpenses = transactions.filter(t => t.type === 'other_expense').reduce((sum, t) => sum + (t.amount || 0), 0);
-      const netProfit = totalInterestCollected + totalBankInterest - totalExpenses;
+      const totalBankInterest = toRoundRupees(transactions.filter(t => t.type === 'bank_interest').reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
+      const totalDonations = toRoundRupees(transactions.filter(t => t.type === 'other_income' && !t.id.includes('share') && !(t.description || '').includes('શેર')).reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
+      const totalExpenses = toRoundRupees(transactions.filter(t => t.type === 'other_expense').reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
+      const netProfit = toRoundRupees(totalInterestCollected + totalBankInterest - totalExpenses);
       const sabhasadDepositVal = getSabhasadDepositBalance();
 
       const todayStr = new Date().toLocaleDateString('gu-IN', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
