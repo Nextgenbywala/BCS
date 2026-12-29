@@ -284,6 +284,298 @@
       margin: 0 auto;
     }
 
+    /* Mobile-Responsive Reports Center */
+    .cr-card-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cr-card-footer {
+      padding: 12px 16px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cr-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .cr-date-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .cr-filter-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cr-dash-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .cr-action-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 8;
+      background: #ffffff;
+      border-top: 1px solid #cbd5e1;
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
+      padding: 10px 14px 12px 14px;
+    }
+    .cr-action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .cr-action-btn {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .cr-action-btn:active {
+      transform: scale(0.98);
+    }
+    .cr-action-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .cr-pdf-loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .cr-pdf-loading-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 20px 24px;
+      min-width: 240px;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .cr-pdf-spinner {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 4px solid #e2e8f0;
+      border-top-color: #1e3a8a;
+      animation: crSpin 0.8s linear infinite;
+    }
+    @keyframes crSpin {
+      to { transform: rotate(360deg); }
+    }
+    /* Balance Sheet T-Account Report Preview */
+    .cr-bs-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .cr-bs-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1.5px solid #0f172a;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .cr-bs-table {
+      width: 100%;
+      min-width: 600px;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      color: #0f172a;
+    }
+    .cr-bs-table th {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 800;
+      padding: 8px 7px;
+      border: 1px solid #334155;
+      font-size: 10px;
+    }
+    .cr-bs-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 7px;
+      vertical-align: middle;
+    }
+    .cr-bs-divider {
+      border-left: 2px solid #0f172a !important;
+    }
+    .cr-bs-cell {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: background 0.14s;
+    }
+    .cr-bs-cell:hover {
+      background: #f1f5f9;
+    }
+    .cr-bs-holding {
+      background: #dbeafe !important;
+    }
+    .cr-bs-row-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .cr-bs-edit-btn {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+    .cr-bs-edit-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+      opacity: 1;
+    }
+    .cr-bs-tag {
+      display: inline-block;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+    .cr-bs-tag-date {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .cr-bs-tag-manual {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .cr-bs-remark {
+      font-size: 8.5px;
+      color: #475569;
+      font-weight: 500;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    .cr-bs-sec-hdr td {
+      background: #f1f5f9;
+      font-weight: 800;
+      color: #0f172a;
+      border-top: 1.5px solid #475569;
+    }
+    .cr-bs-total-row td {
+      background: #e2e8f0;
+      font-weight: 900;
+      border-top: 2px solid #0f172a;
+      border-bottom: 1.5px solid #0f172a;
+      font-size: 11px;
+    }
+    .cr-bs-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10040;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .cr-bs-modal-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+    }
+    @media (max-width: 640px) {
+      .cr-card-header {
+        padding: 12px 13px;
+        align-items: flex-start;
+      }
+      .cr-card-footer {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 13px;
+      }
+      .cr-card-footer button {
+        width: 100% !important;
+        justify-content: center;
+      }
+      .cr-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cr-date-grid {
+        grid-template-columns: 1fr;
+      }
+      .cr-filter-btns button {
+        flex: 1 1 calc(50% - 6px);
+        text-align: center;
+        justify-content: center;
+      }
+      .cr-action-bar {
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)) 12px;
+      }
+      .cr-action-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 400px) {
+      .cr-dash-preview-grid {
+        grid-template-columns: 1fr;
+      }
+      .cr-action-btn {
+        font-size: 10.5px;
+        padding: 10px 8px;
+      }
+    }
+
     /* Utilities */
     .space-y-4 > * + * { margin-top: 14px; }
     .space-y-3 > * + * { margin-top: 10px; }
@@ -1116,21 +1408,21 @@
 
             <!-- Reports Generator Section (Document Button) -->
             <div class="card" style="padding: 0; overflow: hidden; border: 1px solid #cbd5e1; box-shadow: 0 3px 12px rgba(15,23,42,0.06);">
-              <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+              <div class="cr-card-header">
                 <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">
-                  <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                  <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                   </div>
                   <div style="min-width: 0;">
                     <h4 style="margin: 0; font-size: 13px; font-weight: 800; color: #ffffff; letter-spacing: 0.2px;" data-gu="રિપોર્ટ પત્રક (Reports)" data-en="Society Reports">રિપોર્ટ પત્રક (Reports)</h4>
-                    <p style="margin: 2px 0 0 0; font-size: 9.5px; color: rgba(255,255,255,0.8);" data-gu="A4 PDF હિસાબ પત્રક અને સભ્યવાર સમરી" data-en="A4 PDF statements and member summaries">A4 PDF હિસાબ પત્રક અને સભ્યવાર સમરી</p>
+                    <p style="margin: 2px 0 0 0; font-size: 9.5px; color: rgba(255,255,255,0.8);" data-gu="PDF રિપોર્ટ અને WhatsApp શેર" data-en="PDF reports & WhatsApp share">PDF રિપોર્ટ અને WhatsApp શેર</p>
                   </div>
                 </div>
-                <span style="font-size: 9px; font-weight: 700; color: #bfdbfe; background: rgba(255,255,255,0.1); border: 1px solid rgba(191,219,254,0.3); padding: 3px 8px; border-radius: 6px; white-space: nowrap;">A4 PDF</span>
+                <span style="font-size: 8.5px; font-weight: 700; color: #e2e8f0; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); padding: 3px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;">PDF</span>
               </div>
-              <div style="padding: 12px 16px; background: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
-                <span style="font-size: 10px; color: #475569; font-weight: 600;" data-gu="આજે, મહિનો અથવા કસ્ટમ તારીખ મુજબ રિપોર્ટ ડાઉનલોડ કરો." data-en="Download reports by today, month, or custom date.">આજે, મહિનો અથવા કસ્ટમ તારીખ મુજબ રિપોર્ટ ડાઉનલોડ કરો.</span>
-                <button type="button" id="btn-open-custom-reports" onclick="openCustomReportsModal()" class="btn btn-gradient" style="width: auto; padding: 9px 16px; font-size: 11px; font-weight: 800; background: linear-gradient(135deg, #2563eb, #1d4ed8); border-radius: 9px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 10px rgba(37,99,235,0.28);">
+              <div class="cr-card-footer">
+                <span style="font-size: 10px; color: #475569; font-weight: 600; line-height: 1.4;" data-gu="રિપોર્ટ પસંદ કરો, PDF ડાઉનલોડ કરો અથવા સીધા WhatsApp પર PDF શેર કરો." data-en="Select report, download PDF, or share PDF directly to WhatsApp.">રિપોર્ટ પસંદ કરો, PDF ડાઉનલોડ કરો અથવા સીધા WhatsApp પર PDF શેર કરો.</span>
+                <button type="button" id="btn-open-custom-reports" onclick="openCustomReportsModal()" class="btn btn-gradient" style="width: auto; padding: 9px 16px; font-size: 11px; font-weight: 800; background: #0f172a; border-radius: 9px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(15,23,42,0.18);">
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
                   <span data-gu="રિપોર્ટ જનરેટ કરો" data-en="Generate Report">રિપોર્ટ જનરેટ કરો</span>
                 </button>
@@ -1456,18 +1748,18 @@
         </div>
 
         <!-- Filter Panel for Loans -->
-        <div class="card space-y-2" style="background-color: #f9fafb; padding: 12px; border: 1px solid #e5e7eb; border-radius: 12px;">
-          <div style="font-size: 10px; font-weight: 600; color: #383644; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
+        <div class="card space-y-2" style="background-color: #ffffff; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px;">
+          <div style="font-size: 10px; font-weight: 600; color: #334155; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
             <span style="display: inline-flex; align-items: center; gap: 4px;">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #6b7280; display:inline-block;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> લોન તારીખ ફિલ્ટર (Filter Loans by Period)
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: #64748b; display:inline-block;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> લોન તારીખ ફિલ્ટર (Filter Loans by Period)
             </span>
-            <span id="loans-selected-dates-badge" style="font-size: 8.5px; font-weight: 700; color: #1d4ed8; background: #eff6ff; padding: 2px 7px; border-radius: 9999px; border: 1px solid #dbeafe;">
+            <span id="loans-selected-dates-badge" style="font-size: 8.5px; font-weight: 600; color: #334155; background: #f1f5f9; padding: 2px 7px; border-radius: 6px; border: 1px solid #e2e8f0;">
               તમામ સમય
             </span>
           </div>
           <div style="display: grid; grid-template-columns: 1fr; gap: 8px; align-items: center;" id="loans-filter-grid">
             <div style="display: flex; gap: 6px; flex-wrap: wrap; width: 100%; align-items: center;">
-              <select id="loans-filter-preset" class="form-select" style="font-size: 9.5px; padding: 6px; flex: 1; min-width: 130px;" onchange="handleLoansFilterPresetChange()">
+              <select id="loans-filter-preset" class="form-select" style="font-size: 9.5px; padding: 6px; flex: 1; min-width: 130px; border-color: #cbd5e1;" onchange="handleLoansFilterPresetChange()">
                 <option value="all" selected>તમામ સમયની લોન (All Time)</option>
                 <option value="current_month">ચાલુ મહિનો (Current Month)</option>
                 <option value="next_month">આગામી મહિનો (Next Month)</option>
@@ -1478,37 +1770,37 @@
                 <option value="custom_dates">કસ્ટમ તારીખ (Start - End Date)</option>
               </select>
               <input type="month" id="loans-filter-custom-month" class="form-input hidden" style="font-size: 9.5px; padding: 4px; flex: 1; height: 32px;" onchange="handleLoansFilterPresetChange()">
-              <button type="button" id="btn-loans-show-dates" onclick="toggleLoansCustomDatesBar()" style="font-size: 9px; font-weight: 700; padding: 6px 9px; height: 32px; border-radius: 6px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; cursor: pointer; white-space: nowrap;">
+              <button type="button" id="btn-loans-show-dates" onclick="toggleLoansCustomDatesBar()" style="font-size: 9px; font-weight: 600; padding: 6px 9px; height: 32px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; cursor: pointer; white-space: nowrap;">
                 તારીખ બતાવો
               </button>
             </div>
 
             <!-- Selected Period Exact Start - End Dates Row -->
-            <div id="loans-custom-dates-wrap" class="hidden" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px;">
+            <div id="loans-custom-dates-wrap" class="hidden" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px;">
               <div>
-                <label for="loans-filter-start-date" style="font-size: 8.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 2px;">શરૂઆતની તારીખ (Start Date)</label>
+                <label for="loans-filter-start-date" style="font-size: 8.5px; font-weight: 600; color: #475569; display: block; margin-bottom: 2px;">શરૂઆતની તારીખ (Start Date)</label>
                 <input type="date" id="loans-filter-start-date" class="form-input" style="font-size: 9.5px; padding: 4px 6px; width: 100%; background: #ffffff;" onchange="handleLoansCustomDateInputChange()">
               </div>
               <div>
-                <label for="loans-filter-end-date" style="font-size: 8.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 2px;">અંતિમ તારીખ (End Date)</label>
+                <label for="loans-filter-end-date" style="font-size: 8.5px; font-weight: 600; color: #475569; display: block; margin-bottom: 2px;">અંતિમ તારીખ (End Date)</label>
                 <input type="date" id="loans-filter-end-date" class="form-input" style="font-size: 9.5px; padding: 4px 6px; width: 100%; background: #ffffff;" onchange="handleLoansCustomDateInputChange()">
               </div>
             </div>
 
-            <!-- EMI Status Filter Only (All / Pending EMI / Paid EMI) -->
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; border-top: 1px dashed #e2e8f0; padding-top: 7px;">
-              <div id="loans-emi-filter-bar" style="display: flex; gap: 5px; flex-wrap: wrap;">
-                <button type="button" data-loan-emi-filter="all" onclick="setLoansEmiFilter('all')" style="font-size: 9px; font-weight: 700; padding: 5px 9px; border-radius: 7px; border: 1px solid #2563eb; background: #2563eb; color: #ffffff; cursor: pointer;">
+            <!-- EMI Status Filter Only (All / Pending EMI / Paid EMI) - Minimal Consistent Palette -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; border-top: 1px solid #f1f5f9; padding-top: 7px;">
+              <div id="loans-emi-filter-bar" style="display: flex; gap: 4px; flex-wrap: wrap; background: #f1f5f9; padding: 3px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <button type="button" data-loan-emi-filter="all" onclick="setLoansEmiFilter('all')" style="font-size: 9px; font-weight: 700; padding: 5px 9px; border-radius: 6px; border: 1px solid #0f172a; background: #0f172a; color: #ffffff; cursor: pointer;">
                   તમામ (All)
                 </button>
-                <button type="button" data-loan-emi-filter="pending" onclick="setLoansEmiFilter('pending')" style="font-size: 9px; font-weight: 700; padding: 5px 9px; border-radius: 7px; border: 1px solid #fca5a5; background: #fef2f2; color: #b91c1c; cursor: pointer;">
+                <button type="button" data-loan-emi-filter="pending" onclick="setLoansEmiFilter('pending')" style="font-size: 9px; font-weight: 600; padding: 5px 9px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: #475569; cursor: pointer;">
                   બાકી EMI (Pending)
                 </button>
-                <button type="button" data-loan-emi-filter="paid" onclick="setLoansEmiFilter('paid')" style="font-size: 9px; font-weight: 700; padding: 5px 9px; border-radius: 7px; border: 1px solid #86efac; background: #f0fdf4; color: #15803d; cursor: pointer;">
+                <button type="button" data-loan-emi-filter="paid" onclick="setLoansEmiFilter('paid')" style="font-size: 9px; font-weight: 600; padding: 5px 9px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: #475569; cursor: pointer;">
                   જમા EMI (Paid)
                 </button>
               </div>
-              <span id="loans-emi-count-summary" style="font-size: 8.5px; font-weight: 700; color: #475569;">
+              <span id="loans-emi-count-summary" style="font-size: 8.5px; font-weight: 600; color: #64748b;">
                 કુલ: 0 | જમા: 0 | બાકી: 0
               </span>
             </div>
@@ -7728,21 +8020,11 @@
     window.setLoansEmiFilter = function(mode) {
       loansEmiFilter = mode || 'all';
       document.querySelectorAll('#loans-emi-filter-bar [data-loan-emi-filter]').forEach(btn => {
-        const key = btn.getAttribute('data-loan-emi-filter');
-        const isActive = key === loansEmiFilter;
-        if (key === 'pending') {
-          btn.style.background = isActive ? '#dc2626' : '#fef2f2';
-          btn.style.color = isActive ? '#ffffff' : '#b91c1c';
-          btn.style.borderColor = isActive ? '#dc2626' : '#fca5a5';
-        } else if (key === 'paid') {
-          btn.style.background = isActive ? '#16a34a' : '#f0fdf4';
-          btn.style.color = isActive ? '#ffffff' : '#15803d';
-          btn.style.borderColor = isActive ? '#16a34a' : '#86efac';
-        } else {
-          btn.style.background = isActive ? '#2563eb' : '#ffffff';
-          btn.style.color = isActive ? '#ffffff' : '#334155';
-          btn.style.borderColor = isActive ? '#2563eb' : '#cbd5e1';
-        }
+        const isActive = btn.getAttribute('data-loan-emi-filter') === loansEmiFilter;
+        btn.style.background = isActive ? '#0f172a' : 'transparent';
+        btn.style.color = isActive ? '#ffffff' : '#475569';
+        btn.style.borderColor = isActive ? '#0f172a' : 'transparent';
+        btn.style.fontWeight = isActive ? '700' : '600';
       });
       renderLoans();
     };
@@ -7920,7 +8202,7 @@
           : (loansEmiFilter === 'paid'
             ? `આ સમયગાળા (${selectedDateRange.label}) માટે હજુ સુધી કોઈ સભ્યની EMI જમા થઈ નથી.`
             : 'કોઈ સભ્યની લોન ચાલુ નથી. નવી લોન આપવા માટે ઉપર ક્લિક કરો!');
-        activeList.innerHTML = `<div style="text-align: center; color: ${loansEmiFilter === 'pending' ? '#047857' : '#9ca3af'}; font-style: italic; padding: 24px; font-size: 11px; background-color: ${loansEmiFilter === 'pending' ? '#ecfdf5' : '#ffffff'}; border-radius: 12px; border: 1px solid ${loansEmiFilter === 'pending' ? '#a7f3d0' : '#e5e7eb'};">${emptyMsg}</div>`;
+        activeList.innerHTML = `<div style="text-align: center; color: #475569; font-style: italic; padding: 24px; font-size: 11px; background-color: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;">${emptyMsg}</div>`;
       } else {
         let grandShares = 0;
         let grandSavings = 0;
@@ -11391,6 +11673,10 @@
       if (startInp && !startInp.value) startInp.value = `${curMonthCode}-01`;
       if (endInp && !endInp.value) endInp.value = todayIso;
 
+      const selType = document.getElementById('custom-report-type-select');
+      if (selType && selType.value) currentCustomReportType = selType.value;
+      const statusEl = document.getElementById('cr-share-status');
+      if (statusEl) { statusEl.classList.add('hidden'); statusEl.innerHTML = ''; }
       window.setCustomReportFilter(currentCustomReportFilterMode || 'month');
       openModal('modal-custom-reports');
     };
@@ -11650,30 +11936,362 @@
       };
     }
 
+    let currentCustomReportType = 'overall_summary';
+
+    function getCustomReportTypeMeta(type) {
+      if (type === 'dashboard_summary') {
+        return {
+          key: 'dashboard_summary',
+          shortLabel: '2= Dashboard Summary',
+          title: 'બલાઢા ક્રેડિટ સોસાયટી - મુખ્ય ફંડ અને બેંક સિલક',
+          subtitle: 'Dashboard Summary Report',
+          filePrefix: 'bcs_dashboard_summary'
+        };
+      }
+      if (type === 'pending_emi') {
+        return {
+          key: 'pending_emi',
+          shortLabel: '3= Pending EMI List',
+          title: 'બલાઢા ક્રેડિટ સોસાયટી - બાકી EMI યાદી',
+          subtitle: 'Pending EMI Report',
+          filePrefix: 'bcs_pending_emi'
+        };
+      }
+      if (type === 'current_month_pending_emi_names') {
+        return {
+          key: 'current_month_pending_emi_names',
+          shortLabel: '4= ચાલુ મહિનાના બાકી EMI નામો',
+          title: 'બલાઢા ક્રેડિટ સોસાયટી - ચાલુ મહિનાના બાકી EMI સભ્યોની યાદી',
+          subtitle: 'Current Month Pending EMI (Names Only)',
+          filePrefix: 'Baladha_Credit_Society_Current_Month_Pending_EMI_Names'
+        };
+      }
+      return {
+        key: 'overall_summary',
+        shortLabel: '1= Overall Summary',
+        title: 'બલાઢા ક્રેડિટ સોસાયટી - સંપૂર્ણ સભ્યવાર હિસાબ',
+        subtitle: 'Overall Summary Report',
+        filePrefix: 'Baladha_Credit_Society_Complete_Statement_NextGen'
+      };
+    }
+
+    function getCurrentMonthPendingEmiNamesForReport() {
+      const now = new Date();
+      const monthCode = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const startDate = `${monthCode}-01`;
+      const endDate = getLastDayOfMonthIso(monthCode);
+      const startDisplay = formatDisplayDateDDMMYYYY(startDate);
+      const endDisplay = formatDisplayDateDDMMYYYY(endDate);
+
+      const activeList = loans.filter(l => {
+        if (!l || l.status === 'repaid' || l.status === 'closed') return false;
+        const bm = members.find(mem => mem.id === l.memberId);
+        const sched = calculateLoanInterestSchedule(l, bm ? bm.name : '', monthCode);
+        const bal = (sched && typeof sched.currentBalance === 'number' && !isNaN(sched.currentBalance)) ? sched.currentBalance : (Number(l.currentBalance) || 0);
+        return bal > 0;
+      });
+
+      const seenNames = new Set();
+      const names = [];
+      activeList.forEach(l => {
+        const isPaid = hasLoanEmiPaidInDateRange(l, startDate, endDate, activeList);
+        if (isPaid) return;
+        const m = members.find(mem => mem.id === l.memberId);
+        const mName = (m && m.name ? String(m.name).trim() : 'Unknown');
+        const key = mName.toLowerCase();
+        if (seenNames.has(key)) return;
+        seenNames.add(key);
+        names.push(mName);
+      });
+
+      names.sort((a, b) => a.localeCompare(b));
+      return {
+        monthCode,
+        startDate,
+        endDate,
+        startDisplay,
+        endDisplay,
+        label: `${startDisplay} થી ${endDisplay}`,
+        names
+      };
+    }
+
+    function computeDashboardSummaryForReport(range) {
+      const trustCash = toRoundRupees(calculateTrustBalance());
+      const balances = calculateBankBalances();
+      const totalOutstanding = toRoundRupees(loans.reduce((sum, l) => sum + (l.status === 'active' ? (Number(l.currentBalance) || 0) : 0), 0));
+      const totalSavings = toRoundRupees(monthlyEntries.reduce((sum, e) => sum + (Number(e.savingsPaid) || 0), 0));
+      const activeShares = shares.filter(s => s.status === 'active').length;
+      const activeMembers = members.filter(m => m.status === 'active').length;
+      const sabhasadDeposit = toRoundRupees(getSabhasadDepositBalance());
+      const loanInt = toRoundRupees(getLoanInterestCollectedInRange(range.startDate || null, range.endDate || null));
+      const periodTx = transactions.filter(t => {
+        if (!range.startDate && !range.endDate) return true;
+        const d = normalizeDateStr(t.date);
+        if (!d) return false;
+        if (range.startDate && d < range.startDate) return false;
+        if (range.endDate && d > range.endDate) return false;
+        return true;
+      });
+      const bankInt = toRoundRupees(periodTx.filter(t => t.type === 'bank_interest').reduce((s, t) => s + (Number(t.amount) || 0), 0));
+      const donations = toRoundRupees(periodTx.filter(t => t.type === 'other_income' && !String(t.id || '').includes('share') && !(t.description || '').includes('શેર')).reduce((s, t) => s + (Number(t.amount) || 0), 0));
+      const kedavli = toRoundRupees(periodTx.filter(t => t.type === 'kedavli_fund').reduce((s, t) => s + (Number(t.amount) || 0), 0));
+      const expenses = toRoundRupees(periodTx.filter(t => t.type === 'other_expense').reduce((s, t) => s + (Number(t.amount) || 0), 0));
+      const netProfit = toRoundRupees(loanInt + bankInt - expenses);
+      return {
+        trustCash,
+        bank1: toRoundRupees(balances.bank1),
+        bank2: toRoundRupees(balances.bank2),
+        bank3: toRoundRupees(balances.bank3),
+        totalOutstanding,
+        totalSavings,
+        activeShares,
+        activeMembers,
+        sabhasadDeposit,
+        loanInt,
+        bankInt,
+        donations,
+        kedavli,
+        expenses,
+        netProfit,
+        shareCapital: toRoundRupees(activeShares * getCurrentShareValue())
+      };
+    }
+
+    function computePendingEmiSummaryForReport(range) {
+      const checkStart = range.startDate || `${range.endMonthCode}-01`;
+      const checkEnd = range.endDate || getLastDayOfMonthIso(range.endMonthCode);
+      const activeList = loans.filter(l => {
+        if (!l || l.status === 'repaid' || l.status === 'closed') return false;
+        const bm = members.find(mem => mem.id === l.memberId);
+        const sched = calculateLoanInterestSchedule(l, bm ? bm.name : '', range.endMonthCode);
+        const bal = (sched && typeof sched.currentBalance === 'number' && !isNaN(sched.currentBalance)) ? sched.currentBalance : (Number(l.currentBalance) || 0);
+        return bal > 0;
+      });
+
+      const rows = [];
+      let totalBalance = 0;
+      let totalPendingInt = 0;
+      let totalMonthlyInt = 0;
+
+      activeList.forEach(l => {
+        const isPaid = hasLoanEmiPaidInDateRange(l, checkStart, checkEnd, activeList);
+        if (isPaid) return;
+        const m = members.find(mem => mem.id === l.memberId);
+        const mName = m ? m.name : 'Unknown';
+        const sched = calculateLoanInterestSchedule(l, mName, range.endMonthCode);
+        const remBal = toRoundRupees(sched.currentBalance !== undefined ? sched.currentBalance : l.currentBalance);
+        const monthlyInt = toRoundRupees(sched.monthlyInterest || 0);
+        const pendInt = toRoundRupees(sched.pendingInterest || 0);
+        const disDate = l.disburseDate ? formatDisplayDateDDMMYYYY(normalizeDateStr(l.disburseDate)) : '-';
+        totalBalance += remBal;
+        totalMonthlyInt += monthlyInt;
+        totalPendingInt += pendInt;
+        rows.push({
+          name: mName,
+          disburseDate: disDate,
+          rate: l.interestRate || 0,
+          principal: toRoundRupees(l.principalAmount || 0),
+          balance: remBal,
+          monthlyInt,
+          pendingInt: pendInt,
+          dueInt: pendInt > 0 ? pendInt : monthlyInt
+        });
+      });
+
+      rows.sort((a, b) => b.dueInt - a.dueInt || a.name.localeCompare(b.name));
+      return {
+        checkStart,
+        checkEnd,
+        rows,
+        totals: {
+          count: rows.length,
+          balance: toRoundRupees(totalBalance),
+          monthlyInt: toRoundRupees(totalMonthlyInt),
+          pendingInt: toRoundRupees(totalPendingInt),
+          dueInt: toRoundRupees(rows.reduce((s, r) => s + r.dueInt, 0))
+        }
+      };
+    }
+
+    window.setCustomReportType = function(type) {
+      currentCustomReportType = type || 'overall_summary';
+      const sel = document.getElementById('custom-report-type-select');
+      if (sel && sel.value !== currentCustomReportType) sel.value = currentCustomReportType;
+      const statusEl = document.getElementById('cr-share-status');
+      if (statusEl) { statusEl.classList.add('hidden'); statusEl.innerHTML = ''; }
+      window.renderCustomReportPreview();
+    };
+
     window.renderCustomReportPreview = function() {
       const range = getCustomReportRange();
-      const { rows, totals } = computeOverallSummaryData(range);
+      const meta = getCustomReportTypeMeta(currentCustomReportType);
 
       const dateBadge = document.getElementById('custom-report-date-badge');
       if (dateBadge) {
-        dateBadge.textContent = `તારીખ- ${range.asOfDisplay} સુધીનો હિસાબ (${range.label})`;
+        dateBadge.textContent = `તારીખ- ${range.asOfDisplay} સુધીનો હિસાબ`;
       }
+      const previewTitle = document.getElementById('custom-report-preview-title');
+      if (previewTitle) previewTitle.textContent = `લાઈવ પ્રિવ્યુ (${meta.shortLabel})`;
+      const bottomLbl = document.getElementById('cr-bottom-report-lbl');
+      if (bottomLbl) bottomLbl.textContent = `${meta.shortLabel} • ${range.label}`;
 
-      const memberCountEl = document.getElementById('custom-report-member-count');
-      if (memberCountEl) {
-        memberCountEl.textContent = `કુલ સભ્યો: ${rows.length}`;
-      }
-
+      const kpiL1 = document.getElementById('cr-kpi-lbl-1');
+      const kpiL2 = document.getElementById('cr-kpi-lbl-2');
+      const kpiL3 = document.getElementById('cr-kpi-lbl-3');
+      const kpiL4 = document.getElementById('cr-kpi-lbl-4');
       const kpiMembers = document.getElementById('cr-kpi-members');
-      if (kpiMembers) kpiMembers.textContent = rows.length.toLocaleString('en-IN');
       const kpiShares = document.getElementById('cr-kpi-shares');
-      if (kpiShares) kpiShares.textContent = totals.shares.toLocaleString('en-IN');
       const kpiSavings = document.getElementById('cr-kpi-savings');
-      if (kpiSavings) kpiSavings.textContent = `₹${totals.savings.toLocaleString('en-IN')}`;
       const kpiRemaining = document.getElementById('cr-kpi-remaining');
+      const memberCountEl = document.getElementById('custom-report-member-count');
+      const tableWrap = document.getElementById('custom-report-table-wrap');
+      const dashWrap = document.getElementById('custom-report-dash-preview');
+      const thead = document.getElementById('custom-report-preview-thead');
+      const tbody = document.getElementById('custom-report-preview-tbody');
+      const tfoot = document.getElementById('custom-report-preview-tfoot');
+
+      const filterCard = document.getElementById('custom-report-filter-card');
+      const kpiGrid = document.getElementById('custom-report-kpi-grid');
+      const previewTable = tableWrap ? tableWrap.querySelector('table') : null;
+
+      const isNamesOnly = currentCustomReportType === 'current_month_pending_emi_names';
+      if (filterCard) filterCard.classList.toggle('hidden', isNamesOnly);
+      if (kpiGrid) kpiGrid.classList.toggle('hidden', isNamesOnly);
+      if (previewTable) previewTable.style.minWidth = isNamesOnly ? '100%' : '680px';
+
+      if (isNamesOnly) {
+        const cm = getCurrentMonthPendingEmiNamesForReport();
+        if (previewTitle) previewTitle.textContent = `લાઈવ પ્રિવ્યુ (${cm.label})`;
+        if (bottomLbl) bottomLbl.textContent = `${meta.shortLabel} • ${cm.label}`;
+        if (memberCountEl) memberCountEl.textContent = `કુલ બાકી: ${cm.names.length}`;
+        if (tableWrap) tableWrap.classList.remove('hidden');
+        if (dashWrap) dashWrap.classList.add('hidden');
+        if (thead) {
+          thead.innerHTML = `
+            <tr style="background: #1e293b; color: #ffffff; font-weight: 800;">
+              <th style="padding: 9px 10px; text-align: left;">નામ (${cm.label})</th>
+            </tr>`;
+        }
+        if (tbody) {
+          tbody.innerHTML = cm.names.length === 0
+            ? `<tr><td style="padding: 20px; text-align: center; color: #475569; font-style: italic;">ચાલુ મહિનામાં કોઈ સભ્યની EMI બાકી નથી.</td></tr>`
+            : cm.names.map((name, idx) => `
+              <tr style="border-bottom: 1px solid #e2e8f0; background: ${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+                <td style="padding: 9px 12px; text-align: left; font-weight: 700; color: #0f172a; font-size: 11.5px;">${idx + 1}. ${escapeReportHtml(name)}</td>
+              </tr>`).join('');
+        }
+        if (tfoot) {
+          tfoot.innerHTML = `
+            <tr style="background: #e2e8f0; border-top: 2px solid #1e293b; font-weight: 800; color: #0f172a;">
+              <td style="padding: 9px 10px; text-align: left;">કુલ બાકી EMI સભ્યો: ${cm.names.length}</td>
+            </tr>`;
+        }
+        return;
+      }
+
+      if (currentCustomReportType === 'dashboard_summary') {
+        const bs = computeDashboardBalanceSheet(range);
+        if (kpiL1) kpiL1.textContent = 'કુલ જમા (Left)';
+        if (kpiL2) kpiL2.textContent = 'કુલ ઉધાર (Right)';
+        if (kpiL3) kpiL3.textContent = 'લોન ધિરાણ';
+        if (kpiL4) kpiL4.textContent = 'તફાવત (Diff)';
+        if (kpiMembers) kpiMembers.textContent = `₹${bs.leftTotal.toLocaleString('en-IN')}`;
+        if (kpiShares) kpiShares.textContent = `₹${bs.rightTotal.toLocaleString('en-IN')}`;
+        if (kpiSavings) kpiSavings.textContent = `₹${bs.summary.totalOutstanding.toLocaleString('en-IN')}`;
+        if (kpiRemaining) {
+          kpiRemaining.textContent = bs.diff === 0 ? '₹0 (✓)' : `₹${Math.abs(bs.diff).toLocaleString('en-IN')}`;
+          kpiRemaining.style.color = bs.diff === 0 ? '#047857' : '#b91c1c';
+        }
+        if (memberCountEl) memberCountEl.textContent = `${bs.summary.activeMembers} સભ્યો | ${bs.summary.activeShares} શેર`;
+        if (tableWrap) tableWrap.classList.add('hidden');
+        if (dashWrap) {
+          dashWrap.classList.remove('hidden');
+          dashWrap.classList.remove('cr-dash-preview-grid');
+          dashWrap.innerHTML = renderDashboardBalanceSheetHtml(bs, range);
+          bindBsPressAndHoldHandlers(dashWrap);
+        }
+        return;
+      }
+      if (kpiRemaining) kpiRemaining.style.color = '#0f172a';
+
+      if (tableWrap) tableWrap.classList.remove('hidden');
+      if (dashWrap) dashWrap.classList.add('hidden');
+
+      if (currentCustomReportType === 'pending_emi') {
+        const p = computePendingEmiSummaryForReport(range);
+        if (kpiL1) kpiL1.textContent = 'બાકી EMI સભ્યો';
+        if (kpiL2) kpiL2.textContent = 'કુલ લોન બાકી';
+        if (kpiL3) kpiL3.textContent = 'માસિક વ્યાજ';
+        if (kpiL4) kpiL4.textContent = 'કુલ બાકી વ્યાજ';
+        if (kpiMembers) kpiMembers.textContent = p.rows.length.toLocaleString('en-IN');
+        if (kpiShares) kpiShares.textContent = `₹${p.totals.balance.toLocaleString('en-IN')}`;
+        if (kpiSavings) kpiSavings.textContent = `₹${p.totals.monthlyInt.toLocaleString('en-IN')}`;
+        if (kpiRemaining) kpiRemaining.textContent = `₹${p.totals.dueInt.toLocaleString('en-IN')}`;
+        if (memberCountEl) memberCountEl.textContent = `બાકી EMI: ${p.rows.length}`;
+        if (thead) {
+          thead.innerHTML = `
+            <tr style="background: #1e293b; color: #ffffff; font-weight: 800;">
+              <th style="padding: 9px 8px; text-align: left;">નામ</th>
+              <th style="padding: 9px 6px; text-align: center;">લોન તારીખ</th>
+              <th style="padding: 9px 6px; text-align: center;">દર</th>
+              <th style="padding: 9px 6px; text-align: right;">લોન રકમ</th>
+              <th style="padding: 9px 6px; text-align: right;">બાકી મુદ્દલ</th>
+              <th style="padding: 9px 6px; text-align: right;">માસિક વ્યાજ</th>
+              <th style="padding: 9px 8px; text-align: right;">કુલ બાકી વ્યાજ</th>
+            </tr>`;
+        }
+        if (tbody) {
+          tbody.innerHTML = p.rows.length === 0
+            ? `<tr><td colspan="7" style="padding: 20px; text-align: center; color: #475569; font-style: italic;">આ સમયગાળામાં કોઈ સભ્યની EMI બાકી નથી.</td></tr>`
+            : p.rows.map((r, idx) => `
+              <tr style="border-bottom: 1px solid #e2e8f0; background: ${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+                <td style="padding: 7px 8px; text-align: left; font-weight: 600; color: #0f172a; white-space: nowrap;">${idx + 1}. ${escapeReportHtml(r.name)}</td>
+                <td style="padding: 7px 6px; text-align: center; color: #475569; white-space: nowrap;">${escapeReportHtml(r.disburseDate)}</td>
+                <td style="padding: 7px 6px; text-align: center; color: #334155; font-weight: 700;">${r.rate}%</td>
+                <td style="padding: 7px 6px; text-align: right; color: #334155; font-variant-numeric: tabular-nums;">${r.principal.toLocaleString('en-IN')}</td>
+                <td style="padding: 7px 6px; text-align: right; color: #0f172a; font-weight: 700; font-variant-numeric: tabular-nums;">${r.balance.toLocaleString('en-IN')}</td>
+                <td style="padding: 7px 6px; text-align: right; color: #334155; font-variant-numeric: tabular-nums;">${r.monthlyInt.toLocaleString('en-IN')}</td>
+                <td style="padding: 7px 8px; text-align: right; color: #0f172a; font-weight: 800; font-variant-numeric: tabular-nums;">${r.dueInt.toLocaleString('en-IN')}</td>
+              </tr>`).join('');
+        }
+        if (tfoot) {
+          tfoot.innerHTML = `
+            <tr style="background: #e2e8f0; border-top: 2px solid #1e293b; font-weight: 800; color: #0f172a;">
+              <td colspan="4" style="padding: 9px 8px; text-align: left;">કુલ (${p.rows.length} બાકી EMI)</td>
+              <td style="padding: 9px 6px; text-align: right; font-variant-numeric: tabular-nums;">₹${p.totals.balance.toLocaleString('en-IN')}</td>
+              <td style="padding: 9px 6px; text-align: right; font-variant-numeric: tabular-nums;">₹${p.totals.monthlyInt.toLocaleString('en-IN')}</td>
+              <td style="padding: 9px 8px; text-align: right; font-variant-numeric: tabular-nums;">₹${p.totals.dueInt.toLocaleString('en-IN')}</td>
+            </tr>`;
+        }
+        return;
+      }
+
+      // Default: 1= Overall Summary
+      const { rows, totals } = computeOverallSummaryData(range);
+      if (kpiL1) kpiL1.textContent = 'કુલ સભ્યો';
+      if (kpiL2) kpiL2.textContent = 'કુલ શેર';
+      if (kpiL3) kpiL3.textContent = 'સભાસદ ફાળો';
+      if (kpiL4) kpiL4.textContent = 'કુલ બાકી લોન';
+      if (memberCountEl) memberCountEl.textContent = `કુલ સભ્યો: ${rows.length}`;
+      if (kpiMembers) kpiMembers.textContent = rows.length.toLocaleString('en-IN');
+      if (kpiShares) kpiShares.textContent = totals.shares.toLocaleString('en-IN');
+      if (kpiSavings) kpiSavings.textContent = `₹${totals.savings.toLocaleString('en-IN')}`;
       if (kpiRemaining) kpiRemaining.textContent = `₹${totals.remainingLoan.toLocaleString('en-IN')}`;
 
-      const tbody = document.getElementById('custom-report-preview-tbody');
+      if (thead) {
+        thead.innerHTML = `
+          <tr style="background: #1e293b; color: #ffffff; font-weight: 800;">
+            <th style="padding: 9px 8px; text-align: left;">નામ</th>
+            <th style="padding: 9px 6px; text-align: center;">શેરની સંખ્યા</th>
+            <th style="padding: 9px 6px; text-align: right;">સભાસદ ફાળો</th>
+            <th style="padding: 9px 6px; text-align: right;">જૂની લોન</th>
+            <th style="padding: 9px 6px; text-align: right;">નવી લોન</th>
+            <th style="padding: 9px 6px; text-align: right;">કુલ લોન</th>
+            <th style="padding: 9px 6px; text-align: right;">લોન જમા</th>
+            <th style="padding: 9px 8px; text-align: right;">કુલ બાકી લોન</th>
+          </tr>`;
+      }
       if (tbody) {
         if (rows.length === 0) {
           tbody.innerHTML = `<tr><td colspan="8" style="padding: 20px; text-align: center; color: #64748b; font-style: italic;">કોઈ સભ્યનો ડેટા ઉપલબ્ધ નથી.</td></tr>`;
@@ -11692,8 +12310,6 @@
           `).join('');
         }
       }
-
-      const tfoot = document.getElementById('custom-report-preview-tfoot');
       if (tfoot) {
         tfoot.innerHTML = `
           <tr style="background: #e2e8f0; border-top: 2px solid #1e293b; font-weight: 800; color: #0f172a;">
@@ -11708,6 +12324,63 @@
           </tr>
         `;
       }
+    };
+
+    window.runSelectedCustomReportPdf = function() {
+      if (currentCustomReportType === 'dashboard_summary') {
+        if (typeof downloadDashboardPdfReport === 'function') downloadDashboardPdfReport();
+        return;
+      }
+      if (currentCustomReportType === 'pending_emi') {
+        const range = getCustomReportRange();
+        const p = computePendingEmiSummaryForReport(range);
+        const rowsHtml = p.rows.length > 0
+          ? p.rows.map((r, idx) => `
+            <tr>
+              <td class="col-name"><span class="sr-no">${idx + 1}.</span> ${escapeReportHtml(r.name)}</td>
+              <td class="col-center">${escapeReportHtml(r.disburseDate)}</td>
+              <td class="col-center">${r.rate}%</td>
+              <td class="col-num">${r.principal.toLocaleString('en-IN')}</td>
+              <td class="col-num bold">${r.balance.toLocaleString('en-IN')}</td>
+              <td class="col-num">${r.monthlyInt.toLocaleString('en-IN')}</td>
+              <td class="col-num due">${r.dueInt.toLocaleString('en-IN')}</td>
+            </tr>`).join('')
+          : `<tr><td colspan="7" style="text-align: center; padding: 18px; color: #475569;">આ સમયગાળામાં કોઈ સભ્યની EMI બાકી નથી.</td></tr>`;
+        const pendingHtml = `<!DOCTYPE html><html lang="gu"><head><meta charset="UTF-8"><title>બાકી EMI રિપોર્ટ</title><style>
+          @page { size: A4 portrait; margin: 9mm 8mm 11mm 8mm; } * { box-sizing: border-box; }
+          body { font-family: 'Noto Sans Gujarati', system-ui, sans-serif; color: #0f172a; margin: 0 auto; padding: 12px; max-width: 780px; }
+          .top { border: 1.5px solid #0f172a; border-top: 4px solid #1e3a8a; border-bottom: none; padding: 10px; background: #f8fafc; text-align: center; }
+          .top h1 { margin: 0; font-size: 16px; } .top p { margin: 3px 0 0; font-size: 11px; color: #1e3a8a; font-weight: 700; }
+          table { width: 100%; border-collapse: collapse; border: 1.5px solid #0f172a; }
+          th, td { border: 1px solid #334155; padding: 5px 4px; font-size: 8.8px; }
+          thead th { background: #1e293b; color: #fff; text-align: center; }
+          tbody tr:nth-child(even) { background: #f8fafc; }
+          .col-name { text-align: left; font-weight: 600; } .sr-no { color: #64748b; } .col-center { text-align: center; } .col-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+          .bold { font-weight: 700; } .due { font-weight: 800; }
+          tfoot td { background: #e2e8f0; font-weight: 900; border-top: 2px solid #0f172a; }
+          .footer { margin-top: 16px; padding-top: 8px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 9px; color: #475569; }
+          .no-print { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 8px 12px; background: #f1f5f9; border-radius: 8px; }
+          @media print { .no-print { display: none !important; } body { padding: 0; } }
+        </style></head><body>
+          <div class="no-print"><strong style="font-size:11px;">3= Pending EMI List (A4 Vertical)</strong><button onclick="window.print()" style="background:#0f172a;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:700;cursor:pointer;">ડાઉનલોડ / પ્રિન્ટ PDF</button></div>
+          <div class="top"><h1>બલાઢા ક્રેડિટ સોસાયટી</h1><p>બાકી EMI યાદી (${escapeReportHtml(range.label)}) • કુલ બાકી: ${p.rows.length}</p></div>
+          <table><thead><tr><th style="width:28%;text-align:left;">નામ</th><th style="width:13%;">લોન તારીખ</th><th style="width:7%;">દર</th><th style="width:13%;">લોન રકમ</th><th style="width:13%;">બાકી મુદ્દલ</th><th style="width:12%;">માસિક વ્યાજ</th><th style="width:14%;">કુલ બાકી વ્યાજ</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot><tr><td colspan="4">કુલ (${p.rows.length} બાકી EMI)</td><td class="col-num">₹${p.totals.balance.toLocaleString('en-IN')}</td><td class="col-num">₹${p.totals.monthlyInt.toLocaleString('en-IN')}</td><td class="col-num">₹${p.totals.dueInt.toLocaleString('en-IN')}</td></tr></tfoot></table>
+          <div class="footer"><span>પ્રિન્ટ તારીખ: ${formatDisplayDateDDMMYYYY(getLocalTodayIso())}</span><strong style="color:#0f172a;">Report is generated by NextGen</strong></div>
+          <script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>
+        </body></html>`;
+        const oldFrame = document.getElementById('overall-summary-print-frame');
+        if (oldFrame && oldFrame.parentNode) oldFrame.parentNode.removeChild(oldFrame);
+        const iframe = document.createElement('iframe');
+        iframe.id = 'overall-summary-print-frame';
+        iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+        document.body.appendChild(iframe);
+        const doc = iframe.contentWindow.document;
+        doc.open(); doc.write(pendingHtml); doc.close();
+        return;
+      }
+      window.generateOverallSummaryPdfReport();
     };
 
     window.generateOverallSummaryPdfReport = function() {
@@ -12055,6 +12728,1712 @@
       doc.write(reportHtml);
       doc.close();
     };
+
+    // Loading overlay helper for PDF generation
+    function setCrPdfLoading(isLoading, message) {
+      const overlay = document.getElementById('cr-pdf-loading-overlay');
+      const msgEl = document.getElementById('cr-pdf-loading-text');
+      const pdfBtn = document.getElementById('btn-report-overall-summary');
+      const waBtn = document.getElementById('btn-cr-share-wa');
+      if (msgEl && message) msgEl.textContent = message;
+      if (overlay) overlay.classList.toggle('hidden', !isLoading);
+      if (pdfBtn) pdfBtn.disabled = !!isLoading;
+      if (waBtn) waBtn.disabled = !!isLoading;
+    }
+
+    // Pure-JS valid PDF 1.4 builder wrapping one or more A4 JPEG pages (zero external libraries)
+    function buildPdfBlobFromJpegPages(jpegPages) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      let byteLen = 0;
+      const pushBytes = (u8) => {
+        chunks.push(u8);
+        byteLen += u8.length;
+      };
+      const pushStr = (s) => pushBytes(enc.encode(s));
+
+      const pageW = 595.28;
+      const pageH = 841.89;
+      const n = jpegPages.length;
+      const totalObjs = 2 + n * 3;
+      const offsets = new Array(totalObjs + 1).fill(0);
+
+      pushStr('%PDF-1.4\n');
+      pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+      // 1: Catalog
+      offsets[1] = byteLen;
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      // 2: Pages
+      const kids = [];
+      for (let i = 0; i < n; i++) kids.push(`${3 + i * 3} 0 R`);
+      offsets[2] = byteLen;
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kids.join(' ')} ] /Count ${n} >>\nendobj\n`);
+
+      for (let i = 0; i < n; i++) {
+        const p = jpegPages[i];
+        const pageObj = 3 + i * 3;
+        const imgObj = 4 + i * 3;
+        const contentObj = 5 + i * 3;
+        const contentStr = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+        const contentBytes = enc.encode(contentStr);
+
+        offsets[pageObj] = byteLen;
+        pushStr(`${pageObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${contentObj} 0 R >>\nendobj\n`);
+
+        offsets[imgObj] = byteLen;
+        pushStr(`${imgObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);
+        pushBytes(p.bytes);
+        pushStr('\nendstream\nendobj\n');
+
+        offsets[contentObj] = byteLen;
+        pushStr(`${contentObj} 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+        pushBytes(contentBytes);
+        pushStr('endstream\nendobj\n');
+      }
+
+      const xrefOffset = byteLen;
+      pushStr(`xref\n0 ${totalObjs + 1}\n`);
+      pushStr('0000000000 65535 f \n');
+      for (let i = 1; i <= totalObjs; i++) {
+        pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+      }
+      pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    // High-resolution multi-page A4 Portrait PDF renderer (native Gujarati shaping, pure JS)
+    async function buildSelectedReportPdfBlob() {
+      // Yield twice so the loading spinner paints immediately before heavy canvas rendering
+      await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 40)));
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+
+      const range = getCustomReportRange();
+      const meta = getCustomReportTypeMeta(currentCustomReportType);
+      const fontStack = "'Noto Sans Gujarati', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif";
+
+      const W = 1240;
+      const H = 1754;
+      const PAD = 40;
+      const INNER_W = W - PAD * 2;
+      const headerH = 128;
+      const contHeaderH = 54;
+      const kpiH = 74;
+      const theadH = 44;
+      const tfootH = 46;
+      const sigH = 88;
+      const footerH = 48;
+
+      let tableCols = [];
+      let tableRows = [];
+      let tableTotals = [];
+      let kpis = [];
+      let summaryText = '';
+      let headerDateLine = `તારીખ- ${range.asOfDisplay} સુધીનો હિસાબ`;
+      let headerSubLine = `${meta.subtitle}  |  ${range.label}`;
+      let customFileDate = range.endDate || getLocalTodayIso();
+
+      if (currentCustomReportType === 'current_month_pending_emi_names') {
+        const cm = getCurrentMonthPendingEmiNamesForReport();
+        headerDateLine = `ચાલુ મહિનાના બાકી EMI સભ્યોની યાદી`;
+        headerSubLine = `તારીખ: ${cm.label}`;
+        customFileDate = cm.monthCode;
+        kpis = [];
+        tableCols = [
+          { label: 'નામ', width: 1.0, align: 'left' }
+        ];
+        tableRows = cm.names.map((name, i) => [`${i + 1}. ${name}`]);
+        tableTotals = [`કુલ બાકી EMI સભ્યો: ${cm.names.length}`];
+        const listLines = cm.names.length > 0
+          ? cm.names.map((n, i) => `${i + 1}. ${n}`).join('\n')
+          : 'કોઈ બાકી નથી.';
+        summaryText = `બલાઢા ક્રેડિટ સોસાયટી\nચાલુ મહિનાના બાકી EMI નામો (${cm.label})\n\n${listLines}\n\nReport is generated by NextGen`;
+      } else if (currentCustomReportType === 'dashboard_summary') {
+        const bs = computeDashboardBalanceSheet(range);
+        const jpegPages = await renderDashboardBalanceSheetPdfPages(bs, range, fontStack);
+        const fileName = `Baladha_Credit_Society_Balance_Sheet_NextGen_${range.endDate || getLocalTodayIso()}.pdf`;
+        const blob = buildPdfBlobFromJpegPages(jpegPages);
+        const summaryText = `બલાઢા ક્રેડિટ સોસાયટી - તારીખ ${range.asOfDisplay} સુધીનો હિસાબ\nકુલ જમા: ₹${bs.leftTotal.toLocaleString('en-IN')} | કુલ ઉધાર: ₹${bs.rightTotal.toLocaleString('en-IN')}\n${bs.reportRemark ? bs.reportRemark + '\n' : ''}Report is generated by NextGen`;
+        return { blob, fileName, summaryText, title: meta.title };
+      } else if (currentCustomReportType === 'pending_emi') {
+        const p = computePendingEmiSummaryForReport(range);
+        kpis = [
+          { lbl: 'બાકી EMI સભ્યો', val: `${p.rows.length}` },
+          { lbl: 'કુલ બાકી મુદ્દલ', val: `₹${p.totals.balance.toLocaleString('en-IN')}` },
+          { lbl: 'માસિક વ્યાજ', val: `₹${p.totals.monthlyInt.toLocaleString('en-IN')}` },
+          { lbl: 'કુલ બાકી વ્યાજ', val: `₹${p.totals.dueInt.toLocaleString('en-IN')}` }
+        ];
+        tableCols = [
+          { label: 'નામ', width: 0.28, align: 'left' },
+          { label: 'લોન તારીખ', width: 0.13, align: 'center' },
+          { label: 'દર', width: 0.07, align: 'center' },
+          { label: 'લોન રકમ', width: 0.13, align: 'right' },
+          { label: 'બાકી મુદ્દલ', width: 0.13, align: 'right' },
+          { label: 'માસિક વ્યાજ', width: 0.12, align: 'right' },
+          { label: 'કુલ બાકી વ્યાજ', width: 0.14, align: 'right' }
+        ];
+        tableRows = p.rows.map((r, i) => [
+          `${i + 1}. ${r.name}`, r.disburseDate, `${r.rate}%`,
+          r.principal.toLocaleString('en-IN'),
+          r.balance.toLocaleString('en-IN'),
+          r.monthlyInt.toLocaleString('en-IN'),
+          r.dueInt.toLocaleString('en-IN')
+        ]);
+        tableTotals = [
+          `કુલ (${p.rows.length} બાકી)`, '', '', '',
+          `₹${p.totals.balance.toLocaleString('en-IN')}`,
+          `₹${p.totals.monthlyInt.toLocaleString('en-IN')}`,
+          `₹${p.totals.dueInt.toLocaleString('en-IN')}`
+        ];
+        summaryText = `બલાઢા ક્રેડિટ સોસાયટી - બાકી EMI યાદી (${range.label})\nકુલ બાકી EMI: ${p.rows.length} | બાકી વ્યાજ: ₹${p.totals.dueInt.toLocaleString('en-IN')}\nReport is generated by NextGen`;
+      } else {
+        const { rows, totals } = computeOverallSummaryData(range);
+        kpis = [
+          { lbl: 'કુલ સભ્યો', val: `${rows.length}` },
+          { lbl: 'કુલ શેર', val: `${totals.shares}` },
+          { lbl: 'સભાસદ ફાળો', val: `₹${totals.savings.toLocaleString('en-IN')}` },
+          { lbl: 'કુલ બાકી લોન', val: `₹${totals.remainingLoan.toLocaleString('en-IN')}` }
+        ];
+        tableCols = [
+          { label: 'નામ', width: 0.27, align: 'left' },
+          { label: 'શેર', width: 0.07, align: 'center' },
+          { label: 'સભાસદ ફાળો', width: 0.11, align: 'right' },
+          { label: 'જૂની લોન', width: 0.11, align: 'right' },
+          { label: 'નવી લોન', width: 0.10, align: 'right' },
+          { label: 'કુલ લોન', width: 0.11, align: 'right' },
+          { label: 'લોન જમા', width: 0.11, align: 'right' },
+          { label: 'કુલ બાકી લોન', width: 0.12, align: 'right' }
+        ];
+        tableRows = rows.map((r, i) => [
+          `${i + 1}. ${r.name}`, String(r.shares),
+          r.savings.toLocaleString('en-IN'),
+          r.oldLoan.toLocaleString('en-IN'),
+          r.newLoan.toLocaleString('en-IN'),
+          r.combinedLoan.toLocaleString('en-IN'),
+          r.loanPaid.toLocaleString('en-IN'),
+          r.remainingLoan.toLocaleString('en-IN')
+        ]);
+        tableTotals = [
+          'કુલ સરવાળો (Total)', String(totals.shares),
+          `₹${totals.savings.toLocaleString('en-IN')}`,
+          `₹${totals.oldLoan.toLocaleString('en-IN')}`,
+          `₹${totals.newLoan.toLocaleString('en-IN')}`,
+          `₹${totals.combinedLoan.toLocaleString('en-IN')}`,
+          `₹${totals.loanPaid.toLocaleString('en-IN')}`,
+          `₹${totals.remainingLoan.toLocaleString('en-IN')}`
+        ];
+        summaryText = `બલાઢા ક્રેડિટ સોસાયટી - Overall Summary (${range.asOfDisplay})\nકુલ સભ્યો: ${rows.length} | શેર: ${totals.shares} | ફાળો: ₹${totals.savings.toLocaleString('en-IN')} | બાકી લોન: ₹${totals.remainingLoan.toLocaleString('en-IN')}\nReport is generated by NextGen`;
+      }
+
+      const hasKpis = kpis.length > 0;
+      const effKpiH = hasKpis ? kpiH : 0;
+      const rowH = currentCustomReportType === 'dashboard_summary' ? 54 : (currentCustomReportType === 'current_month_pending_emi_names' ? 40 : 36);
+      const bodyMaxLastP1 = H - PAD - headerH - effKpiH - theadH - tfootH - sigH - footerH - PAD;
+      const bodyMaxFullP1 = H - PAD - headerH - effKpiH - theadH - footerH - PAD;
+      const bodyMaxLastPN = H - PAD - contHeaderH - theadH - tfootH - sigH - footerH - PAD;
+      const bodyMaxFullPN = H - PAD - contHeaderH - theadH - footerH - PAD;
+
+      const capP1Last = Math.max(1, Math.floor(bodyMaxLastP1 / rowH));
+      const capP1Full = Math.max(1, Math.floor(bodyMaxFullP1 / rowH));
+      const capPNLast = Math.max(1, Math.floor(bodyMaxLastPN / rowH));
+      const capPNFull = Math.max(1, Math.floor(bodyMaxFullPN / rowH));
+
+      // Split rows cleanly across A4 Portrait pages
+      const pageSlices = [];
+      if (tableRows.length <= capP1Last) {
+        pageSlices.push(tableRows);
+      } else {
+        pageSlices.push(tableRows.slice(0, capP1Full));
+        let idx = capP1Full;
+        while (idx < tableRows.length) {
+          const remaining = tableRows.length - idx;
+          if (remaining <= capPNLast) {
+            pageSlices.push(tableRows.slice(idx));
+            idx = tableRows.length;
+          } else {
+            pageSlices.push(tableRows.slice(idx, idx + capPNFull));
+            idx += capPNFull;
+            if (idx >= tableRows.length) {
+              pageSlices.push([]);
+            }
+          }
+        }
+      }
+
+      const totalPages = pageSlices.length;
+      const jpegPages = [];
+
+      for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+        const isFirst = pIdx === 0;
+        const isLast = pIdx === totalPages - 1;
+        const rowsForPage = pageSlices[pIdx];
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        let y = PAD;
+
+        if (isFirst) {
+          // Full Top Navy Header Box
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(PAD, y, INNER_W, headerH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(PAD, y, INNER_W, headerH);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(PAD, y, INNER_W, 8);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `900 32px ${fontStack}`;
+          ctx.fillText('બલાઢા ક્રેડિટ સોસાયટી', W / 2, y + 48);
+
+          ctx.fillStyle = '#1e3a8a';
+          ctx.font = `800 22px ${fontStack}`;
+          ctx.fillText(headerDateLine, W / 2, y + 84);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = `600 16px ${fontStack}`;
+          ctx.fillText(headerSubLine, W / 2, y + 112);
+          y += headerH;
+
+          // KPI Summary Strip (skipped for Names-Only report)
+          if (hasKpis) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(PAD, y, INNER_W, kpiH);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(PAD, y, INNER_W, kpiH);
+            const kw = INNER_W / kpis.length;
+            kpis.forEach((k, idx) => {
+              const kx = PAD + idx * kw;
+              if (idx > 0) {
+                ctx.beginPath();
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1.5;
+                ctx.moveTo(kx, y);
+                ctx.lineTo(kx, y + kpiH);
+                ctx.stroke();
+              }
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#64748b';
+              ctx.font = `700 14px ${fontStack}`;
+              ctx.fillText(k.lbl, kx + kw / 2, y + 26);
+              ctx.fillStyle = '#0f172a';
+              ctx.font = `900 22px ${fontStack}`;
+              ctx.fillText(k.val, kx + kw / 2, y + 56);
+            });
+            y += kpiH;
+          }
+        } else {
+          // Compact Continuation Header
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(PAD, y, INNER_W, contHeaderH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(PAD, y, INNER_W, contHeaderH);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(PAD, y, INNER_W, 5);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `800 18px ${fontStack}`;
+          ctx.textAlign = 'left';
+          ctx.fillText(`બલાઢા ક્રેડિટ સોસાયટી — ${meta.subtitle}`, PAD + 14, y + 34);
+          ctx.fillStyle = '#475569';
+          ctx.font = `700 15px ${fontStack}`;
+          ctx.textAlign = 'right';
+          ctx.fillText(`પાનું ${pIdx + 1} / ${totalPages}`, PAD + INNER_W - 14, y + 34);
+          y += contHeaderH;
+        }
+
+        // Table Header
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(PAD, y, INNER_W, theadH);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(PAD, y, INNER_W, theadH);
+
+        let cx = PAD;
+        const colOffsets = [];
+        tableCols.forEach(col => {
+          const cw = INNER_W * col.width;
+          colOffsets.push({ x: cx, w: cw, align: col.align });
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `800 15px ${fontStack}`;
+          ctx.textAlign = col.align;
+          const tx = col.align === 'left' ? cx + 10 : (col.align === 'right' ? cx + cw - 10 : cx + cw / 2);
+          ctx.fillText(col.label, tx, y + 28, cw - 16);
+          if (cx > PAD) {
+            ctx.beginPath();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.moveTo(cx, y);
+            ctx.lineTo(cx, y + theadH);
+            ctx.stroke();
+          }
+          cx += cw;
+        });
+        y += theadH;
+
+        const bodyStartY = y;
+        if (tableRows.length === 0 && isFirst) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(PAD, y, INNER_W, rowH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(PAD, y, INNER_W, rowH);
+          ctx.fillStyle = '#64748b';
+          ctx.font = `600 16px ${fontStack}`;
+          ctx.textAlign = 'center';
+          ctx.fillText('કોઈ ડેટા ઉપલબ્ધ નથી.', W / 2, y + rowH / 2 + 6);
+          y += rowH;
+        } else {
+          rowsForPage.forEach((rowVals, rIdx) => {
+            ctx.fillStyle = rIdx % 2 === 1 ? '#f8fafc' : '#ffffff';
+            ctx.fillRect(PAD, y, INNER_W, rowH);
+            rowVals.forEach((val, cIdx) => {
+              const co = colOffsets[cIdx];
+              ctx.fillStyle = cIdx === 0 ? '#0f172a' : '#1e293b';
+              ctx.font = `${cIdx === 0 || cIdx === rowVals.length - 1 ? '700' : '600'} ${currentCustomReportType === 'dashboard_summary' ? 18 : 14.5}px ${fontStack}`;
+              ctx.textAlign = co.align;
+              const tx = co.align === 'left' ? co.x + 10 : (co.align === 'right' ? co.x + co.w - 10 : co.x + co.w / 2);
+              ctx.fillText(String(val), tx, y + rowH / 2 + 5, co.w - 16);
+              ctx.beginPath();
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.lineWidth = 1;
+              ctx.moveTo(co.x, y);
+              ctx.lineTo(co.x, y + rowH);
+              ctx.stroke();
+            });
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(PAD, y + rowH);
+            ctx.lineTo(PAD + INNER_W, y + rowH);
+            ctx.stroke();
+            y += rowH;
+          });
+        }
+
+        if (y > bodyStartY) {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(PAD, bodyStartY);
+          ctx.lineTo(PAD, y);
+          ctx.moveTo(PAD + INNER_W, bodyStartY);
+          ctx.lineTo(PAD + INNER_W, y);
+          ctx.stroke();
+        }
+
+        // Total Row & Signatures on final page
+        if (isLast) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(PAD, y, INNER_W, tfootH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(PAD, y, INNER_W, tfootH);
+          tableTotals.forEach((val, cIdx) => {
+            if (!val) return;
+            const co = colOffsets[cIdx];
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `900 ${currentCustomReportType === 'dashboard_summary' ? 19 : 15}px ${fontStack}`;
+            ctx.textAlign = co.align;
+            const tx = co.align === 'left' ? co.x + 10 : (co.align === 'right' ? co.x + co.w - 10 : co.x + co.w / 2);
+            ctx.fillText(String(val), tx, y + 29, co.w - 16);
+          });
+
+          const sigY = H - PAD - footerH - 22;
+          const sigLabels = ['મંત્રીશ્રીની સહી', 'ખજાનચીની સહી', 'પ્રમુખશ્રીની સહી'];
+          const sigW = (INNER_W - 80) / 3;
+          sigLabels.forEach((lbl, idx) => {
+            const sx = PAD + idx * (sigW + 40);
+            ctx.beginPath();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(sx, sigY - 24);
+            ctx.lineTo(sx + sigW, sigY - 24);
+            ctx.stroke();
+            ctx.fillStyle = '#334155';
+            ctx.font = `700 16px ${fontStack}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(lbl, sx + sigW / 2, sigY);
+          });
+        }
+
+        // Mandatory NextGen Footer on every page
+        const footY = H - PAD - 12;
+        ctx.beginPath();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(PAD, footY - 28);
+        ctx.lineTo(PAD + INNER_W, footY - 28);
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = `600 15px ${fontStack}`;
+        ctx.textAlign = 'left';
+        const leftFoot = totalPages > 1
+          ? `પ્રિન્ટ તારીખ: ${formatDisplayDateDDMMYYYY(getLocalTodayIso())}   |   પાનું ${pIdx + 1} / ${totalPages}`
+          : `પ્રિન્ટ તારીખ: ${formatDisplayDateDDMMYYYY(getLocalTodayIso())}`;
+        ctx.fillText(leftFoot, PAD, footY);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 16px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText('Report is generated by NextGen', PAD + INNER_W, footY);
+
+        const jpegBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+        if (!jpegBlob) throw new Error('Page rendering failed');
+        const bytes = new Uint8Array(await jpegBlob.arrayBuffer());
+        jpegPages.push({ width: W, height: H, bytes });
+      }
+
+      const fileName = `${meta.filePrefix}_${customFileDate}.pdf`;
+      const blob = buildPdfBlobFromJpegPages(jpegPages);
+      return { blob, fileName, summaryText, title: meta.title };
+    }
+
+    // =========================================================================
+    // Classic Gujarati Balance Sheet (T-Account) for 2= Dashboard Summary
+    // Press & Hold any entry to set custom dates, manual amount, or remark
+    // =========================================================================
+    const CR_BS_STORAGE_KEY = 'bcs_dashboard_bs_overrides_v1';
+    let crBsStateCache = null;
+    let crBsHoldTimer = null;
+    let crBsHoldTriggered = false;
+    let crBsEditingCtx = null;
+
+    function loadCrBsState() {
+      if (crBsStateCache) return crBsStateCache;
+      try {
+        const raw = localStorage.getItem(CR_BS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && typeof parsed === 'object') {
+          crBsStateCache = {
+            fieldOverrides: (parsed.fieldOverrides && typeof parsed.fieldOverrides === 'object') ? parsed.fieldOverrides : {},
+            customRows: Array.isArray(parsed.customRows) ? parsed.customRows : [],
+            hiddenAutoExpenseIds: Array.isArray(parsed.hiddenAutoExpenseIds) ? parsed.hiddenAutoExpenseIds : [],
+            reportRemark: typeof parsed.reportRemark === 'string' ? parsed.reportRemark : ''
+          };
+          return crBsStateCache;
+        }
+      } catch (e) {}
+      crBsStateCache = { fieldOverrides: {}, customRows: [], hiddenAutoExpenseIds: [], reportRemark: '' };
+      return crBsStateCache;
+    }
+
+    function saveCrBsState() {
+      try {
+        localStorage.setItem(CR_BS_STORAGE_KEY, JSON.stringify(loadCrBsState()));
+      } catch (e) {}
+    }
+
+    function getCrBsBankId(str) {
+      const s = (str || '').toLowerCase();
+      if (s.includes('bank 3') || s.includes('00839') || (s.includes('bob') && !s.includes('60149'))) return 'bank3';
+      if (s.includes('bank 2') || s.includes('60149') || (s.includes('bob') && s.includes('60149'))) return 'bank2';
+      if (s.includes('bank 1') || s.includes('boi') || s.includes('bank of india')) return 'bank1';
+      return null;
+    }
+
+    function calcCrBsBankBalancesUpTo(endDate) {
+      let b1 = 0, b2 = 0, b3 = 0;
+      transactions.forEach(t => {
+        if (endDate) {
+          const d = normalizeDateStr(t.date);
+          if (d && d > endDate) return;
+        }
+        const amtP = toPaise(t.amount || 0);
+        const type = t.type;
+        const mode = (t.paymentMode || '').toLowerCase();
+        if (mode.includes('સભાસદ') || mode.includes('sabhasad')) return;
+
+        if (type === 'bank_transfer') {
+          const desc = (t.description || '').toLowerCase();
+          let fromId = getCrBsBankId(t.fromBank);
+          let toId = getCrBsBankId(t.toBank);
+          if (!fromId && desc.includes('માંથી')) fromId = getCrBsBankId(desc.split('માંથી')[0]);
+          if (!toId && desc.includes('માં જમા')) {
+            const parts = desc.split('➔');
+            if (parts.length > 1) toId = getCrBsBankId(parts[1]);
+          }
+          if (fromId === 'bank3') b3 -= amtP;
+          else if (fromId === 'bank2') b2 -= amtP;
+          else if (fromId === 'bank1') b1 -= amtP;
+          if (toId === 'bank3') b3 += amtP;
+          else if (toId === 'bank2') b2 += amtP;
+          else if (toId === 'bank1') b1 += amtP;
+          return;
+        }
+
+        const isIncome = (type === 'savings' || type === 'loan_repayment' || type === 'interest_payment' || type === 'bank_interest' || type === 'other_income' || type === 'share_capital' || type === 'sabhasad_deposit' || type === 'kedavli_fund');
+        const isExpense = (type === 'loan_disbursal' || type === 'other_expense');
+        const bankId = getCrBsBankId(mode);
+        if (isIncome) {
+          if (bankId === 'bank3') b3 += amtP;
+          else if (bankId === 'bank2') b2 += amtP;
+          else if (bankId === 'bank1') b1 += amtP;
+        } else if (isExpense) {
+          if (bankId === 'bank3') b3 -= amtP;
+          else if (bankId === 'bank2') b2 -= amtP;
+          else if (bankId === 'bank1') b1 -= amtP;
+        }
+      });
+      return { bank1: toRoundRupees(fromPaise(b1)), bank2: toRoundRupees(fromPaise(b2)), bank3: toRoundRupees(fromPaise(b3)) };
+    }
+
+    function filterTxByDateWindow(list, startDate, endDate) {
+      return list.filter(t => {
+        if (!startDate && !endDate) return true;
+        const d = normalizeDateStr(t.date);
+        if (!d) return false;
+        if (startDate && d < startDate) return false;
+        if (endDate && d > endDate) return false;
+        return true;
+      });
+    }
+
+    function calcCrBsSource(sourceType, sDate, eDate) {
+      const start = sDate || '';
+      const end = eDate || '';
+      const winTx = filterTxByDateWindow(transactions, start, end);
+
+      if (sourceType === 'share_capital_all') {
+        if (start) {
+          const shareTx = winTx.filter(t => t.type === 'share_capital');
+          const sum = toRoundRupees(shareTx.reduce((a, t) => a + (Number(t.amount) || 0), 0));
+          return { amount: sum, count: shareTx.length, extraLabel: '' };
+        }
+        const activeShares = shares.filter(s => s.status === 'active');
+        return { amount: toRoundRupees(activeShares.length * getCurrentShareValue()), count: activeShares.length, extraLabel: '' };
+      }
+      if (sourceType === 'new_shares') {
+        const shareTx = winTx.filter(t => t.type === 'share_capital');
+        const sum = toRoundRupees(shareTx.reduce((a, t) => a + (Number(t.amount) || 0), 0));
+        return { amount: sum, count: shareTx.length, extraLabel: shareTx.length > 0 ? ` - ${shareTx.length}` : '' };
+      }
+      if (sourceType === 'savings') {
+        const savTx = winTx.filter(t => t.type === 'savings');
+        if (!start && !end) {
+          const tot = toRoundRupees(monthlyEntries.reduce((a, e) => a + (Number(e.savingsPaid) || 0), 0));
+          return { amount: tot, count: monthlyEntries.length, extraLabel: '' };
+        }
+        if (savTx.length > 0) {
+          return { amount: toRoundRupees(savTx.reduce((a, t) => a + (Number(t.amount) || 0), 0)), count: savTx.length, extraLabel: '' };
+        }
+        const sm = start ? start.slice(0, 7) : '';
+        const em = end ? end.slice(0, 7) : '';
+        const meMatch = monthlyEntries.filter(e => {
+          const mc = e.monthCode || '';
+          if (sm && mc < sm) return false;
+          if (em && mc > em) return false;
+          return (Number(e.savingsPaid) || 0) > 0;
+        });
+        return { amount: toRoundRupees(meMatch.reduce((a, e) => a + (Number(e.savingsPaid) || 0), 0)), count: meMatch.length, extraLabel: '' };
+      }
+      if (sourceType === 'sabhasad_deposit') {
+        if (!start && !end) {
+          const depCount = transactions.filter(t => t.type === 'sabhasad_deposit').length;
+          return { amount: toRoundRupees(getSabhasadDepositBalance()), count: depCount, extraLabel: '' };
+        }
+        let dep = 0, used = 0, cnt = 0;
+        winTx.forEach(t => {
+          const amt = Number(t.amount) || 0;
+          if (t.type === 'sabhasad_deposit') { dep += amt; cnt++; }
+          else if ((t.paymentMode && (t.paymentMode.includes('સભાસદ') || t.paymentMode.includes('sabhasad'))) || t.type === 'sabhasad_deposit_used') { used += amt; cnt++; }
+        });
+        return { amount: toRoundRupees(Math.max(0, dep - used)), count: cnt, extraLabel: '' };
+      }
+      if (sourceType === 'kedavli_fund') {
+        const list = winTx.filter(t => t.type === 'kedavli_fund');
+        return { amount: toRoundRupees(list.reduce((a, t) => a + (Number(t.amount) || 0), 0)), count: list.length, extraLabel: '' };
+      }
+      if (sourceType === 'reserve_fund') {
+        const list = winTx.filter(t => {
+          const d = (t.description || '').toLowerCase();
+          return d.includes('reserve') || d.includes('રિઝર્વ');
+        });
+        return { amount: toRoundRupees(list.reduce((a, t) => a + (Number(t.amount) || 0), 0)), count: list.length, extraLabel: '' };
+      }
+      if (sourceType === 'interest_all') {
+        const loanInt = toRoundRupees(getLoanInterestCollectedInRange(start || null, end || null));
+        const bankIntList = winTx.filter(t => t.type === 'bank_interest');
+        const bankInt = toRoundRupees(bankIntList.reduce((a, t) => a + (Number(t.amount) || 0), 0));
+        const intTxCnt = winTx.filter(t => t.type === 'interest_payment' || t.type === 'bank_interest').length;
+        return { amount: toRoundRupees(loanInt + bankInt), count: intTxCnt, extraLabel: '' };
+      }
+      if (sourceType === 'loan_interest') {
+        const cnt = winTx.filter(t => t.type === 'interest_payment').length;
+        return { amount: toRoundRupees(getLoanInterestCollectedInRange(start || null, end || null)), count: cnt, extraLabel: '' };
+      }
+      if (sourceType === 'bank_interest') {
+        const list = winTx.filter(t => t.type === 'bank_interest');
+        return { amount: toRoundRupees(list.reduce((a, t) => a + (Number(t.amount) || 0), 0)), count: list.length, extraLabel: '' };
+      }
+      if (sourceType === 'loan_repayment') {
+        const list = winTx.filter(t => t.type === 'loan_repayment');
+        return { amount: toRoundRupees(list.reduce((a, t) => a + (Number(t.amount) || 0), 0)), count: list.length, extraLabel: '' };
+      }
+      if (sourceType === 'loan_outstanding') {
+        const activeLoans = loans.filter(l => l.status === 'active');
+        const tot = toRoundRupees(activeLoans.reduce((a, l) => a + (Number(l.currentBalance) || 0), 0));
+        return { amount: tot, count: activeLoans.length, extraLabel: '' };
+      }
+      if (sourceType === 'loan_disbursal') {
+        const list = winTx.filter(t => t.type === 'loan_disbursal');
+        return { amount: toRoundRupees(list.reduce((a, t) => a + (Number(t.amount) || 0), 0)), count: list.length, extraLabel: '' };
+      }
+      if (sourceType === 'bank1' || sourceType === 'bank2' || sourceType === 'bank3') {
+        const bb = calcCrBsBankBalancesUpTo(end || null);
+        return { amount: bb[sourceType] || 0, count: 1, extraLabel: '' };
+      }
+      if (sourceType === 'other_income') {
+        const list = winTx.filter(t => t.type === 'other_income' && !String(t.id || '').includes('share') && !(t.description || '').includes('શેર'));
+        return { amount: toRoundRupees(list.reduce((a, t) => a + (Number(t.amount) || 0), 0)), count: list.length, extraLabel: '' };
+      }
+      if (sourceType === 'other_expense') {
+        const list = winTx.filter(t => t.type === 'other_expense');
+        return { amount: toRoundRupees(list.reduce((a, t) => a + (Number(t.amount) || 0), 0)), count: list.length, extraLabel: '', txList: list };
+      }
+      if (sourceType === 'cash_on_hand') {
+        let bal = 0, cnt = 0;
+        winTx.forEach(t => {
+          const mode = (t.paymentMode || '').toLowerCase();
+          if (!(mode.includes('cash') || mode.includes('રોકડ'))) return;
+          const amt = Number(t.amount) || 0;
+          const type = t.type;
+          if (type === 'savings' || type === 'loan_repayment' || type === 'interest_payment' || type === 'other_income' || type === 'share_capital' || type === 'sabhasad_deposit' || type === 'kedavli_fund') {
+            bal += amt; cnt++;
+          } else if (type === 'loan_disbursal' || type === 'other_expense') {
+            bal -= amt; cnt++;
+          }
+        });
+        return { amount: toRoundRupees(bal), count: cnt, extraLabel: '' };
+      }
+      return { amount: 0, count: 0, extraLabel: '' };
+    }
+
+    function formatShortDateRange(s, e) {
+      if (!s && !e) return '';
+      if (s && e) return `${formatDisplayDateDDMMYYYY(s)} થી ${formatDisplayDateDDMMYYYY(e)}`;
+      if (s) return `${formatDisplayDateDDMMYYYY(s)} થી`;
+      return `${formatDisplayDateDDMMYYYY(e)} સુધી`;
+    }
+
+    function computeDashboardBalanceSheet(range) {
+      const state = loadCrBsState();
+      const summary = computeDashboardSummaryForReport(range);
+      const ov = state.fieldOverrides || {};
+
+      const resolveField = (def) => {
+        const o = ov[def.id] || {};
+        const hasCustomDate = !!(o.startDate || o.endDate);
+        const effStart = hasCustomDate ? (o.startDate || '') : (def.useGlobalRange ? (range.startDate || '') : '');
+        const effEnd = hasCustomDate ? (o.endDate || '') : (def.useGlobalRange ? (range.endDate || '') : (range.endDate || ''));
+        const mode = o.mode || 'auto';
+        const autoRes = calcCrBsSource(def.sourceType, effStart, effEnd);
+        const label = (o.customLabel && o.customLabel.trim()) ? o.customLabel.trim() : `${def.label}${mode === 'auto' ? (autoRes.extraLabel || '') : ''}`;
+        const amount = mode === 'manual' ? toRoundRupees(o.manualAmount || 0) : toRoundRupees(autoRes.amount || 0);
+        return {
+          id: def.id,
+          section: def.section,
+          label,
+          baseLabel: def.label,
+          amount,
+          autoAmount: toRoundRupees(autoRes.amount || 0),
+          autoCount: autoRes.count || 0,
+          mode,
+          sourceType: def.sourceType,
+          startDate: o.startDate || '',
+          endDate: o.endDate || '',
+          hasCustomDate,
+          dateTag: hasCustomDate ? formatShortDateRange(o.startDate, o.endDate) : '',
+          remark: o.remark || '',
+          hidden: !!o.hidden,
+          isBuiltIn: true,
+          useGlobalRange: !!def.useGlobalRange
+        };
+      };
+
+      const resolveCustomRow = (r) => {
+        const hasCustomDate = !!(r.startDate || r.endDate);
+        const effStart = hasCustomDate ? (r.startDate || '') : (range.startDate || '');
+        const effEnd = hasCustomDate ? (r.endDate || '') : (range.endDate || '');
+        const mode = (r.mode === 'auto' && r.sourceType && r.sourceType !== 'manual') ? 'auto' : 'manual';
+        const autoRes = mode === 'auto' ? calcCrBsSource(r.sourceType, effStart, effEnd) : { amount: 0, count: 0 };
+        const amount = mode === 'auto' ? toRoundRupees(autoRes.amount || 0) : toRoundRupees(r.manualAmount || 0);
+        return {
+          id: r.id,
+          section: r.section || 'left',
+          label: r.label || 'નવી એન્ટ્રી',
+          baseLabel: r.label || 'નવી એન્ટ્રી',
+          amount,
+          autoAmount: toRoundRupees(autoRes.amount || 0),
+          autoCount: autoRes.count || 0,
+          mode,
+          sourceType: r.sourceType || 'manual',
+          startDate: r.startDate || '',
+          endDate: r.endDate || '',
+          hasCustomDate,
+          dateTag: hasCustomDate ? formatShortDateRange(r.startDate, r.endDate) : '',
+          remark: r.remark || '',
+          hidden: !!r.hidden,
+          isBuiltIn: false
+        };
+      };
+
+      // Left Side (જમા / મૂડી / આવક)
+      const leftDefs = [
+        { id: 'share_capital', section: 'left', label: 'શેર મૂડી', sourceType: 'share_capital_all', useGlobalRange: false },
+        { id: 'share_contribution', section: 'left', label: 'શેર ફાળો', sourceType: 'savings', useGlobalRange: true },
+        { id: 'new_shares', section: 'left', label: 'નવા શેર', sourceType: 'new_shares', useGlobalRange: true },
+        { id: 'deposit', section: 'left', label: 'ડિપોઝિટ', sourceType: 'sabhasad_deposit', useGlobalRange: false },
+        { id: 'kedavli_fund', section: 'left', label: 'કેડવલી ફંડ', sourceType: 'kedavli_fund', useGlobalRange: false },
+        { id: 'reserve_fund', section: 'left', label: 'રિઝર્વ ફંડ', sourceType: 'reserve_fund', useGlobalRange: false },
+        { id: 'interest', section: 'left', label: 'વ્યાજ', sourceType: 'interest_all', useGlobalRange: true },
+        { id: 'loan_repayment', section: 'left', label: 'લોન જમા', sourceType: 'loan_repayment', useGlobalRange: true },
+        { id: 'donations', section: 'left', label: 'દાન / ભોજનદાતા', sourceType: 'other_income', useGlobalRange: true }
+      ];
+      const leftItems = [
+        ...leftDefs.map(resolveField),
+        ...state.customRows.filter(r => r.section === 'left').map(resolveCustomRow)
+      ].filter(x => !x.hidden);
+
+      // Right Side (ઉધાર / મિલકત)
+      const rightTopDefs = [
+        { id: 'loan_outstanding', section: 'right', label: 'લોન ધિરાણ', sourceType: 'loan_outstanding', useGlobalRange: false },
+        { id: 'new_loan', section: 'right', label: 'નવી લોન', sourceType: 'loan_disbursal', useGlobalRange: true },
+        { id: 'bank2', section: 'right', label: 'BOB A/C 149', sourceType: 'bank2', useGlobalRange: false },
+        { id: 'bank3', section: 'right', label: 'BOB A/C 839', sourceType: 'bank3', useGlobalRange: false },
+        { id: 'bank1', section: 'right', label: 'BOI', sourceType: 'bank1', useGlobalRange: false }
+      ];
+      const rightTopItems = [
+        ...rightTopDefs.map(resolveField),
+        ...state.customRows.filter(r => r.section === 'right').map(resolveCustomRow)
+      ].filter(x => !x.hidden);
+
+      // Right Group 1: ડિપોઝિટ શેર ખાતે ઉધાર (manual/custom sub-items)
+      const depositShareItems = state.customRows
+        .filter(r => r.section === 'deposit_share')
+        .map(resolveCustomRow)
+        .filter(x => !x.hidden);
+      const depositShareTotal = toRoundRupees(depositShareItems.reduce((a, r) => a + r.amount, 0));
+
+      // Right Group 2: ખર્ચ (auto transactions in date window + manual expense rows)
+      const expOv = ov['expenses_group'] || {};
+      const expStart = (expOv.startDate || expOv.endDate) ? (expOv.startDate || '') : (range.startDate || '');
+      const expEnd = (expOv.startDate || expOv.endDate) ? (expOv.endDate || '') : (range.endDate || '');
+      const autoExpRes = calcCrBsSource('other_expense', expStart, expEnd);
+      const hiddenExpSet = new Set(state.hiddenAutoExpenseIds || []);
+      const autoExpItems = (autoExpRes.txList || [])
+        .filter(t => !hiddenExpSet.has(String(t.id)))
+        .map(t => {
+          const eid = `exp_tx_${t.id}`;
+          const eov = ov[eid] || {};
+          if (eov.hidden) return null;
+          return {
+            id: eid,
+            txId: String(t.id),
+            section: 'expense',
+            label: (eov.customLabel && eov.customLabel.trim()) ? eov.customLabel.trim() : (t.description || 'સોસાયટી ખર્ચ'),
+            baseLabel: t.description || 'સોસાયટી ખર્ચ',
+            amount: eov.mode === 'manual' ? toRoundRupees(eov.manualAmount || 0) : toRoundRupees(t.amount || 0),
+            autoAmount: toRoundRupees(t.amount || 0),
+            autoCount: 1,
+            mode: eov.mode || 'auto',
+            sourceType: 'other_expense',
+            startDate: eov.startDate || '',
+            endDate: eov.endDate || '',
+            hasCustomDate: !!(eov.startDate || eov.endDate),
+            dateTag: (t.date ? formatDisplayDateDDMMYYYY(normalizeDateStr(t.date)) : ''),
+            remark: eov.remark || '',
+            isAutoExpenseTx: true,
+            isBuiltIn: true
+          };
+        })
+        .filter(Boolean);
+      const manualExpItems = state.customRows
+        .filter(r => r.section === 'expense')
+        .map(resolveCustomRow)
+        .filter(x => !x.hidden);
+      const expenseItems = [...autoExpItems, ...manualExpItems];
+      const expenseGroupMode = expOv.mode || 'auto';
+      const expenseTotal = expenseGroupMode === 'manual'
+        ? toRoundRupees(expOv.manualAmount || 0)
+        : toRoundRupees(expenseItems.reduce((a, r) => a + r.amount, 0));
+
+      // Right Bottom: હાથ પરની સિલક
+      const cashOnHandItem = resolveField({
+        id: 'cash_on_hand',
+        section: 'right',
+        label: 'હાથ પરની સિલક',
+        sourceType: 'cash_on_hand',
+        useGlobalRange: true
+      });
+
+      // Build flat Right display rows (matching exact demo layout)
+      const rightDisplay = [];
+      rightTopItems.forEach(item => {
+        rightDisplay.push({ kind: 'main', item, subAmt: null, mainAmt: item.amount });
+      });
+      if (depositShareItems.length > 0) {
+        rightDisplay.push({ kind: 'sec_hdr', label: 'ડિપોઝિટ શેર ખાતે ઉધાર', id: 'deposit_share_hdr', total: depositShareTotal });
+        depositShareItems.forEach((item, idx) => {
+          rightDisplay.push({
+            kind: 'sub',
+            item,
+            subAmt: item.amount,
+            mainAmt: idx === 0 ? depositShareTotal : null
+          });
+        });
+      }
+      rightDisplay.push({
+        kind: 'sec_hdr',
+        label: 'ખર્ચ',
+        id: 'expenses_group',
+        total: expenseTotal,
+        hasCustomDate: !!(expOv.startDate || expOv.endDate),
+        dateTag: (expOv.startDate || expOv.endDate) ? formatShortDateRange(expOv.startDate, expOv.endDate) : '',
+        remark: expOv.remark || '',
+        editableGroup: true
+      });
+      expenseItems.forEach((item, idx) => {
+        rightDisplay.push({
+          kind: 'sub',
+          item,
+          subAmt: item.amount,
+          mainAmt: idx === 0 ? expenseTotal : null
+        });
+      });
+      if (expenseItems.length === 0) {
+        rightDisplay.push({ kind: 'sub_empty', label: '(કોઈ ખર્ચ નથી)', subAmt: 0, mainAmt: expenseTotal });
+      }
+      if (!cashOnHandItem.hidden) {
+        rightDisplay.push({ kind: 'main', item: cashOnHandItem, subAmt: null, mainAmt: cashOnHandItem.amount });
+      }
+
+      const leftTotal = toRoundRupees(leftItems.reduce((a, r) => a + r.amount, 0));
+      const rightTotal = toRoundRupees(
+        rightTopItems.reduce((a, r) => a + r.amount, 0) +
+        depositShareTotal +
+        expenseTotal +
+        (cashOnHandItem.hidden ? 0 : cashOnHandItem.amount)
+      );
+
+      return {
+        summary,
+        leftItems,
+        rightTopItems,
+        depositShareItems,
+        depositShareTotal,
+        expenseItems,
+        expenseTotal,
+        cashOnHandItem,
+        rightDisplay,
+        leftTotal,
+        rightTotal,
+        diff: toRoundRupees(leftTotal - rightTotal),
+        reportRemark: state.reportRemark || ''
+      };
+    }
+
+    function renderBsCellBadges(item) {
+      let badges = '';
+      if (item.hasCustomDate && item.dateTag) {
+        badges += `<span class="cr-bs-tag cr-bs-tag-date">${escapeReportHtml(item.dateTag)}</span>`;
+      } else if (item.isAutoExpenseTx && item.dateTag) {
+        badges += `<span class="cr-bs-tag cr-bs-tag-date">${escapeReportHtml(item.dateTag)}</span>`;
+      }
+      if (item.mode === 'manual') {
+        badges += `<span class="cr-bs-tag cr-bs-tag-manual">મેન્યુઅલ</span>`;
+      }
+      return badges;
+    }
+
+    function renderDashboardBalanceSheetHtml(bs, range) {
+      const maxRows = Math.max(bs.leftItems.length, bs.rightDisplay.length);
+      const rowsHtml = [];
+      for (let i = 0; i < maxRows; i++) {
+        const L = bs.leftItems[i] || null;
+        const R = bs.rightDisplay[i] || null;
+
+        let leftCells = `<td></td><td></td>`;
+        if (L) {
+          leftCells = `
+            <td class="cr-bs-cell" data-bs-edit-id="${escapeReportHtml(L.id)}" data-bs-edit-kind="item">
+              <div class="cr-bs-row-label">
+                <span style="font-weight: 600;">${escapeReportHtml(L.label)}${renderBsCellBadges(L)}</span>
+                <button type="button" class="cr-bs-edit-btn" onclick="openCrBsFieldEditor('${escapeReportHtml(L.id)}')" title="ફેરફાર કરો">✎</button>
+              </div>
+              ${L.remark ? `<div class="cr-bs-remark">${escapeReportHtml(L.remark)}</div>` : ''}
+            </td>
+            <td class="cr-bs-cell" data-bs-edit-id="${escapeReportHtml(L.id)}" data-bs-edit-kind="item" style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;">
+              ${L.amount.toLocaleString('en-IN')}
+            </td>`;
+        }
+
+        let rightCells = `<td class="cr-bs-divider"></td><td></td><td></td>`;
+        if (R) {
+          if (R.kind === 'sec_hdr') {
+            const editAttr = R.editableGroup ? `class="cr-bs-cell cr-bs-divider" data-bs-edit-id="expenses_group" data-bs-edit-kind="group"` : `class="cr-bs-divider"`;
+            rightCells = `
+              <td ${editAttr} style="background: #f1f5f9; font-weight: 800; color: #0f172a; border-top: 1.5px solid #64748b;">
+                <div class="cr-bs-row-label">
+                  <span>${escapeReportHtml(R.label)}${R.hasCustomDate ? `<span class="cr-bs-tag cr-bs-tag-date">${escapeReportHtml(R.dateTag)}</span>` : ''}</span>
+                  ${R.editableGroup ? `<button type="button" class="cr-bs-edit-btn" onclick="openCrBsFieldEditor('expenses_group')" title="ખર્ચ તારીખ ફિલ્ટર">✎</button>` : ''}
+                </div>
+                ${R.remark ? `<div class="cr-bs-remark">${escapeReportHtml(R.remark)}</div>` : ''}
+              </td>
+              <td style="background: #f1f5f9; border-top: 1.5px solid #64748b;"></td>
+              <td style="background: #f1f5f9; border-top: 1.5px solid #64748b; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;">
+                ${(R.total || 0).toLocaleString('en-IN')}
+              </td>`;
+          } else if (R.kind === 'sub_empty') {
+            rightCells = `
+              <td class="cr-bs-divider" style="color: #94a3b8; font-style: italic; font-size: 9.5px; padding-left: 14px;">${escapeReportHtml(R.label)}</td>
+              <td style="text-align: right; color: #94a3b8; font-variant-numeric: tabular-nums;">0</td>
+              <td></td>`;
+          } else if (R.kind === 'sub') {
+            const it = R.item;
+            rightCells = `
+              <td class="cr-bs-cell cr-bs-divider" data-bs-edit-id="${escapeReportHtml(it.id)}" data-bs-edit-kind="item" style="padding-left: 14px;">
+                <div class="cr-bs-row-label">
+                  <span style="font-weight: 500; font-size: 10px;">${escapeReportHtml(it.label)}${renderBsCellBadges(it)}</span>
+                  <button type="button" class="cr-bs-edit-btn" onclick="openCrBsFieldEditor('${escapeReportHtml(it.id)}')" title="ફેરફાર કરો">✎</button>
+                </div>
+                ${it.remark ? `<div class="cr-bs-remark">${escapeReportHtml(it.remark)}</div>` : ''}
+              </td>
+              <td class="cr-bs-cell" data-bs-edit-id="${escapeReportHtml(it.id)}" data-bs-edit-kind="item" style="text-align: right; color: #334155; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;">
+                ${R.subAmt !== null ? R.subAmt.toLocaleString('en-IN') : ''}
+              </td>
+              <td style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;">
+                ${R.mainAmt !== null ? '' : ''}
+              </td>`;
+          } else {
+            const it = R.item;
+            rightCells = `
+              <td class="cr-bs-cell cr-bs-divider" data-bs-edit-id="${escapeReportHtml(it.id)}" data-bs-edit-kind="item">
+                <div class="cr-bs-row-label">
+                  <span style="font-weight: 600;">${escapeReportHtml(it.label)}${renderBsCellBadges(it)}</span>
+                  <button type="button" class="cr-bs-edit-btn" onclick="openCrBsFieldEditor('${escapeReportHtml(it.id)}')" title="ફેરફાર કરો">✎</button>
+                </div>
+                ${it.remark ? `<div class="cr-bs-remark">${escapeReportHtml(it.remark)}</div>` : ''}
+              </td>
+              <td></td>
+              <td class="cr-bs-cell" data-bs-edit-id="${escapeReportHtml(it.id)}" data-bs-edit-kind="item" style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;">
+                ${it.amount.toLocaleString('en-IN')}
+              </td>`;
+          }
+        }
+        rowsHtml.push(`<tr>${leftCells}${rightCells}</tr>`);
+      }
+
+      return `
+        <div class="cr-bs-toolbar" style="justify-content: flex-end; background: transparent; border: none; padding: 0 0 6px 0; margin-bottom: 0;">
+          <button type="button" onclick="resetCrBsAllOverrides()" id="btn-cr-bs-reset" style="background: #ffffff; color: #475569; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 9px; font-size: 10px; font-weight: 700; cursor: pointer;">રીસેટ</button>
+        </div>
+
+        <div class="cr-bs-scroll">
+          <table class="cr-bs-table">
+            <thead>
+              <tr>
+                <th colspan="5" style="background: #f8fafc; color: #0f172a; font-size: 11.5px; padding: 8px; border-bottom: 1.5px solid #0f172a;">
+                  બલાઢા ક્રેડિટ સોસાયટી — તારીખ- ${escapeReportHtml(range.asOfDisplay)} સુધીનો હિસાબ
+                </th>
+              </tr>
+              <tr>
+                <th style="width: 30%; text-align: left;">જમા / મૂડી વિગત</th>
+                <th style="width: 14%; text-align: right;">રકમ</th>
+                <th class="cr-bs-divider" style="width: 29%; text-align: left;">ઉધાર / મિલકત વિગત</th>
+                <th style="width: 13%; text-align: right;">પેટા રકમ</th>
+                <th style="width: 14%; text-align: right;">રકમ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml.join('')}
+              <tr class="cr-bs-total-row">
+                <td style="text-align: left;">કુલ</td>
+                <td style="text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;">${bs.leftTotal.toLocaleString('en-IN')}</td>
+                <td class="cr-bs-divider" style="text-align: left;">કુલ</td>
+                <td></td>
+                <td style="text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;">${bs.rightTotal.toLocaleString('en-IN')}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 4px;">
+          <label for="cr-bs-report-remark" style="font-size: 9.5px; font-weight: 700; color: #334155;">રિપોર્ટ નોંધ / Remark (PDF માં નીચે દેખાશે)</label>
+          <input type="text" id="cr-bs-report-remark" class="form-input" value="${escapeReportHtml(bs.reportRemark)}" oninput="updateCrBsReportRemark(this.value)" placeholder="દા.ત. માસિક હિસાબ ચકાસીને મંજૂર કરેલ છે..." style="font-size: 11px; padding: 7px 10px;">
+        </div>
+      `;
+    }
+
+    function bindBsPressAndHoldHandlers(container) {
+      if (!container) return;
+      const cells = container.querySelectorAll('[data-bs-edit-id]');
+      cells.forEach(cell => {
+        const id = cell.getAttribute('data-bs-edit-id');
+        const startHold = (ev) => {
+          if (ev.target && ev.target.closest('.cr-bs-edit-btn')) return;
+          crBsHoldTriggered = false;
+          cell.classList.add('cr-bs-holding');
+          clearTimeout(crBsHoldTimer);
+          crBsHoldTimer = setTimeout(() => {
+            crBsHoldTriggered = true;
+            cell.classList.remove('cr-bs-holding');
+            if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
+            window.openCrBsFieldEditor(id);
+          }, 450);
+        };
+        const cancelHold = () => {
+          clearTimeout(crBsHoldTimer);
+          cell.classList.remove('cr-bs-holding');
+        };
+        cell.addEventListener('touchstart', startHold, { passive: true });
+        cell.addEventListener('touchend', cancelHold, { passive: true });
+        cell.addEventListener('touchmove', cancelHold, { passive: true });
+        cell.addEventListener('touchcancel', cancelHold, { passive: true });
+        cell.addEventListener('mousedown', startHold);
+        cell.addEventListener('mouseup', cancelHold);
+        cell.addEventListener('mouseleave', cancelHold);
+        cell.addEventListener('contextmenu', (e) => {
+          if (crBsHoldTriggered) e.preventDefault();
+        });
+      });
+    }
+
+    window.updateCrBsReportRemark = function(val) {
+      const state = loadCrBsState();
+      state.reportRemark = String(val || '');
+      saveCrBsState();
+    };
+
+    let crBsResetConfirmTimer = null;
+    window.resetCrBsAllOverrides = function() {
+      const btn = document.getElementById('btn-cr-bs-reset');
+      if (btn && btn.getAttribute('data-confirm') !== '1') {
+        btn.setAttribute('data-confirm', '1');
+        btn.textContent = 'ખાતરી? ફરી ક્લિક';
+        btn.style.background = '#fef2f2';
+        btn.style.color = '#b91c1c';
+        btn.style.borderColor = '#fecaca';
+        clearTimeout(crBsResetConfirmTimer);
+        crBsResetConfirmTimer = setTimeout(() => {
+          btn.removeAttribute('data-confirm');
+          btn.textContent = 'રીસેટ';
+          btn.style.background = '#ffffff';
+          btn.style.color = '#475569';
+          btn.style.borderColor = '#cbd5e1';
+        }, 3500);
+        return;
+      }
+      crBsStateCache = { fieldOverrides: {}, customRows: [], hiddenAutoExpenseIds: [], reportRemark: '' };
+      saveCrBsState();
+      window.renderCustomReportPreview();
+    };
+
+    window.openCrBsAddFieldModal = function() {
+      crBsEditingCtx = { mode: 'add', id: null };
+      const titleEl = document.getElementById('cr-bs-ed-title');
+      const secWrap = document.getElementById('cr-bs-ed-section-wrap');
+      const secSel = document.getElementById('cr-bs-ed-section');
+      const srcWrap = document.getElementById('cr-bs-ed-source-wrap');
+      const srcSel = document.getElementById('cr-bs-ed-source');
+      const lblInp = document.getElementById('cr-bs-ed-label');
+      const modeSel = document.getElementById('cr-bs-ed-mode');
+      const amtInp = document.getElementById('cr-bs-ed-amount');
+      const sInp = document.getElementById('cr-bs-ed-start');
+      const eInp = document.getElementById('cr-bs-ed-end');
+      const remInp = document.getElementById('cr-bs-ed-remark');
+      const hidChk = document.getElementById('cr-bs-ed-hidden');
+      const delBtn = document.getElementById('cr-bs-ed-delete-btn');
+
+      if (titleEl) titleEl.textContent = 'નવી એન્ટ્રી / ખર્ચ ઉમેરો';
+      if (secWrap) secWrap.classList.remove('hidden');
+      if (secSel) secSel.value = 'expense';
+      if (srcWrap) srcWrap.classList.remove('hidden');
+      if (srcSel) srcSel.value = 'manual';
+      if (lblInp) lblInp.value = '';
+      if (modeSel) modeSel.value = 'manual';
+      if (amtInp) amtInp.value = '';
+      if (sInp) sInp.value = '';
+      if (eInp) eInp.value = '';
+      if (remInp) remInp.value = '';
+      if (hidChk) hidChk.checked = false;
+      if (delBtn) delBtn.classList.add('hidden');
+      window.refreshCrBsEditorCrossCheck();
+      const modal = document.getElementById('modal-cr-bs-field-editor');
+      if (modal) modal.classList.remove('hidden');
+    };
+
+    window.openCrBsFieldEditor = function(fieldId) {
+      const range = getCustomReportRange();
+      const bs = computeDashboardBalanceSheet(range);
+      const state = loadCrBsState();
+
+      const customRow = state.customRows.find(r => r.id === fieldId);
+      const isExpGroup = fieldId === 'expenses_group';
+      const allResolved = [...bs.leftItems, ...bs.rightTopItems, ...bs.depositShareItems, ...bs.expenseItems, bs.cashOnHandItem];
+      const found = allResolved.find(x => x && x.id === fieldId);
+
+      crBsEditingCtx = {
+        mode: customRow ? 'edit_custom' : (isExpGroup ? 'edit_group' : 'edit_builtin'),
+        id: fieldId,
+        sourceType: customRow ? (customRow.sourceType || 'manual') : (isExpGroup ? 'other_expense' : (found ? found.sourceType : 'manual')),
+        isAutoExpenseTx: !!(found && found.isAutoExpenseTx),
+        txId: found ? found.txId : null
+      };
+
+      const ov = state.fieldOverrides[fieldId] || {};
+      const titleEl = document.getElementById('cr-bs-ed-title');
+      const secWrap = document.getElementById('cr-bs-ed-section-wrap');
+      const secSel = document.getElementById('cr-bs-ed-section');
+      const srcWrap = document.getElementById('cr-bs-ed-source-wrap');
+      const srcSel = document.getElementById('cr-bs-ed-source');
+      const lblInp = document.getElementById('cr-bs-ed-label');
+      const modeSel = document.getElementById('cr-bs-ed-mode');
+      const amtInp = document.getElementById('cr-bs-ed-amount');
+      const sInp = document.getElementById('cr-bs-ed-start');
+      const eInp = document.getElementById('cr-bs-ed-end');
+      const remInp = document.getElementById('cr-bs-ed-remark');
+      const hidChk = document.getElementById('cr-bs-ed-hidden');
+      const delBtn = document.getElementById('cr-bs-ed-delete-btn');
+
+      if (titleEl) titleEl.textContent = customRow ? 'કસ્ટમ એન્ટ્રી ફેરફાર' : (isExpGroup ? 'ખર્ચ (Expenses) ફિલ્ટર' : (found ? found.baseLabel : 'એન્ટ્રી ફેરફાર'));
+      if (secWrap) secWrap.classList.toggle('hidden', !customRow);
+      if (secSel && customRow) secSel.value = customRow.section || 'left';
+      if (srcWrap) srcWrap.classList.toggle('hidden', !customRow);
+      if (srcSel && customRow) srcSel.value = customRow.sourceType || 'manual';
+
+      if (lblInp) lblInp.value = customRow ? (customRow.label || '') : (isExpGroup ? 'ખર્ચ' : (ov.customLabel || (found ? found.baseLabel : '')));
+      if (modeSel) modeSel.value = customRow ? (customRow.mode || 'manual') : (ov.mode || 'auto');
+      if (amtInp) amtInp.value = customRow ? (customRow.manualAmount || 0) : (ov.mode === 'manual' ? (ov.manualAmount || 0) : (found ? found.amount : (isExpGroup ? bs.expenseTotal : 0)));
+      if (sInp) sInp.value = customRow ? (customRow.startDate || '') : (ov.startDate || '');
+      if (eInp) eInp.value = customRow ? (customRow.endDate || '') : (ov.endDate || '');
+      if (remInp) remInp.value = customRow ? (customRow.remark || '') : (ov.remark || '');
+      if (hidChk) hidChk.checked = customRow ? !!customRow.hidden : !!ov.hidden;
+      if (delBtn) delBtn.classList.toggle('hidden', !customRow);
+
+      window.refreshCrBsEditorCrossCheck();
+      const modal = document.getElementById('modal-cr-bs-field-editor');
+      if (modal) modal.classList.remove('hidden');
+    };
+
+    window.closeCrBsFieldEditor = function() {
+      const modal = document.getElementById('modal-cr-bs-field-editor');
+      if (modal) modal.classList.add('hidden');
+      crBsEditingCtx = null;
+    };
+
+    window.clearCrBsEditorDates = function() {
+      const sInp = document.getElementById('cr-bs-ed-start');
+      const eInp = document.getElementById('cr-bs-ed-end');
+      if (sInp) sInp.value = '';
+      if (eInp) eInp.value = '';
+      window.refreshCrBsEditorCrossCheck();
+    };
+
+    window.refreshCrBsEditorCrossCheck = function() {
+      const hint = document.getElementById('cr-bs-ed-crosscheck');
+      const modeSel = document.getElementById('cr-bs-ed-mode');
+      const amtWrap = document.getElementById('cr-bs-ed-amount-wrap');
+      const srcSel = document.getElementById('cr-bs-ed-source');
+      const sInp = document.getElementById('cr-bs-ed-start');
+      const eInp = document.getElementById('cr-bs-ed-end');
+
+      const mode = modeSel ? modeSel.value : 'auto';
+      if (amtWrap) amtWrap.classList.toggle('hidden', mode !== 'manual');
+
+      if (!hint || !crBsEditingCtx) return;
+      const src = (crBsEditingCtx.mode === 'add' || crBsEditingCtx.mode === 'edit_custom')
+        ? (srcSel ? srcSel.value : 'manual')
+        : (crBsEditingCtx.sourceType || 'manual');
+      if (src === 'manual' || crBsEditingCtx.isAutoExpenseTx) {
+        hint.textContent = crBsEditingCtx.isAutoExpenseTx ? 'આ ચોક્કસ ખર્ચ ટ્રાન્ઝેક્શન છે (મેન્યુઅલ રકમ અથવા છુપાવી શકો છો).' : 'મેન્યુઅલ મોડ — તમારી લખેલી રકમ રિપોર્ટમાં લેવાશે.';
+        return;
+      }
+      const range = getCustomReportRange();
+      const s = (sInp && sInp.value) ? sInp.value : (range.startDate || '');
+      const e = (eInp && eInp.value) ? eInp.value : (range.endDate || '');
+      const res = calcCrBsSource(src, s, e);
+      const dLabel = (s || e) ? formatShortDateRange(s, e) : 'બધો સમય';
+      hint.innerHTML = `ડેટાબેઝ ક્રોસ-ચેક (<b>${escapeReportHtml(dLabel)}</b>): <b>${res.count}</b> એન્ટ્રી | <b>₹${res.amount.toLocaleString('en-IN')}</b>`;
+    };
+
+    window.saveCrBsFieldEditor = function() {
+      if (!crBsEditingCtx) return;
+      const state = loadCrBsState();
+      const secSel = document.getElementById('cr-bs-ed-section');
+      const srcSel = document.getElementById('cr-bs-ed-source');
+      const lblInp = document.getElementById('cr-bs-ed-label');
+      const modeSel = document.getElementById('cr-bs-ed-mode');
+      const amtInp = document.getElementById('cr-bs-ed-amount');
+      const sInp = document.getElementById('cr-bs-ed-start');
+      const eInp = document.getElementById('cr-bs-ed-end');
+      const remInp = document.getElementById('cr-bs-ed-remark');
+      const hidChk = document.getElementById('cr-bs-ed-hidden');
+
+      const label = lblInp ? lblInp.value.trim() : '';
+      const mode = modeSel ? modeSel.value : 'auto';
+      const manualAmount = toRoundRupees(amtInp ? (Number(amtInp.value) || 0) : 0);
+      const startDate = sInp ? sInp.value : '';
+      const endDate = eInp ? eInp.value : '';
+      const remark = remInp ? remInp.value.trim() : '';
+      const hidden = !!(hidChk && hidChk.checked);
+      const section = secSel ? secSel.value : 'left';
+      const sourceType = srcSel ? srcSel.value : 'manual';
+
+      if (crBsEditingCtx.mode === 'add') {
+        state.customRows.push({
+          id: `custom_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          section,
+          label: label || 'નવી એન્ટ્રી',
+          mode: (sourceType === 'manual') ? 'manual' : mode,
+          sourceType,
+          manualAmount,
+          startDate,
+          endDate,
+          remark,
+          hidden
+        });
+      } else if (crBsEditingCtx.mode === 'edit_custom') {
+        const idx = state.customRows.findIndex(r => r.id === crBsEditingCtx.id);
+        if (idx >= 0) {
+          state.customRows[idx] = {
+            ...state.customRows[idx],
+            section,
+            label: label || state.customRows[idx].label,
+            mode: (sourceType === 'manual') ? 'manual' : mode,
+            sourceType,
+            manualAmount,
+            startDate,
+            endDate,
+            remark,
+            hidden
+          };
+        }
+      } else {
+        state.fieldOverrides[crBsEditingCtx.id] = {
+          customLabel: label,
+          mode,
+          manualAmount,
+          startDate,
+          endDate,
+          remark,
+          hidden
+        };
+      }
+
+      saveCrBsState();
+      window.closeCrBsFieldEditor();
+      window.renderCustomReportPreview();
+    };
+
+    window.deleteCrBsCustomField = function() {
+      if (!crBsEditingCtx || crBsEditingCtx.mode !== 'edit_custom') return;
+      const state = loadCrBsState();
+      state.customRows = state.customRows.filter(r => r.id !== crBsEditingCtx.id);
+      saveCrBsState();
+      window.closeCrBsFieldEditor();
+      window.renderCustomReportPreview();
+    };
+
+    // High-res A4 Portrait T-Account Balance Sheet PDF renderer
+    async function renderDashboardBalanceSheetPdfPages(bs, range, fontStack) {
+      const W = 1240;
+      const H = 1754;
+      const PAD = 38;
+      const INNER_W = W - PAD * 2;
+      const headerH = 112;
+      const contHeaderH = 52;
+      const theadH = 44;
+      const totalH = 48;
+      const remarkH = bs.reportRemark ? 40 : 0;
+      const sigH = 92;
+      const footerH = 48;
+
+      const pairs = [];
+      const maxRows = Math.max(bs.leftItems.length, bs.rightDisplay.length);
+      for (let i = 0; i < maxRows; i++) {
+        pairs.push({ L: bs.leftItems[i] || null, R: bs.rightDisplay[i] || null });
+      }
+
+      const rowH = 46;
+      const capP1Last = Math.max(1, Math.floor((H - PAD - headerH - theadH - totalH - remarkH - sigH - footerH - PAD) / rowH));
+      const capP1Full = Math.max(1, Math.floor((H - PAD - headerH - theadH - footerH - PAD) / rowH));
+      const capPNLast = Math.max(1, Math.floor((H - PAD - contHeaderH - theadH - totalH - remarkH - sigH - footerH - PAD) / rowH));
+      const capPNFull = Math.max(1, Math.floor((H - PAD - contHeaderH - theadH - footerH - PAD) / rowH));
+
+      const slices = [];
+      if (pairs.length <= capP1Last) {
+        slices.push(pairs);
+      } else {
+        slices.push(pairs.slice(0, capP1Full));
+        let idx = capP1Full;
+        while (idx < pairs.length) {
+          const rem = pairs.length - idx;
+          if (rem <= capPNLast) {
+            slices.push(pairs.slice(idx));
+            idx = pairs.length;
+          } else {
+            slices.push(pairs.slice(idx, idx + capPNFull));
+            idx += capPNFull;
+            if (idx >= pairs.length) slices.push([]);
+          }
+        }
+      }
+
+      // Column widths: Left Label (30%), Left Amt (14%), Right Label (29%), Right Sub (13%), Right Amt (14%)
+      const colW = [0.30, 0.14, 0.29, 0.13, 0.14].map(f => INNER_W * f);
+      const colX = [PAD];
+      for (let i = 1; i < colW.length; i++) colX.push(colX[i - 1] + colW[i - 1]);
+
+      const jpegPages = [];
+      const totalPages = slices.length;
+
+      for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+        const isFirst = pIdx === 0;
+        const isLast = pIdx === totalPages - 1;
+        const pagePairs = slices[pIdx];
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        let y = PAD;
+        if (isFirst) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(PAD, y, INNER_W, headerH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(PAD, y, INNER_W, headerH);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(PAD, y, INNER_W, 8);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `900 32px ${fontStack}`;
+          ctx.fillText('બલાઢા ક્રેડિટ સોસાયટી', W / 2, y + 48);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.font = `800 22px ${fontStack}`;
+          ctx.fillText(`તારીખ- ${range.asOfDisplay} સુધીનો હિસાબ`, W / 2, y + 86);
+          y += headerH;
+        } else {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(PAD, y, INNER_W, contHeaderH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(PAD, y, INNER_W, contHeaderH);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(PAD, y, INNER_W, 5);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `800 18px ${fontStack}`;
+          ctx.textAlign = 'left';
+          ctx.fillText(`બલાઢા ક્રેડિટ સોસાયટી — તારીખ- ${range.asOfDisplay} સુધીનો હિસાબ`, PAD + 14, y + 33);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#475569';
+          ctx.font = `700 15px ${fontStack}`;
+          ctx.fillText(`પાનું ${pIdx + 1} / ${totalPages}`, PAD + INNER_W - 14, y + 33);
+          y += contHeaderH;
+        }
+
+        // Column headers
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(PAD, y, INNER_W, theadH);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(PAD, y, INNER_W, theadH);
+        const hdrs = ['જમા / મૂડી વિગત', 'રકમ', 'ઉધાર / મિલકત વિગત', 'પેટા રકમ', 'રકમ'];
+        const aligns = ['left', 'right', 'left', 'right', 'right'];
+        hdrs.forEach((h, i) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `800 15.5px ${fontStack}`;
+          ctx.textAlign = aligns[i];
+          const tx = aligns[i] === 'left' ? colX[i] + 10 : colX[i] + colW[i] - 10;
+          ctx.fillText(h, tx, y + 28, colW[i] - 18);
+          if (i > 0) {
+            ctx.beginPath();
+            ctx.strokeStyle = i === 2 ? '#ffffff' : '#475569';
+            ctx.lineWidth = i === 2 ? 2 : 1;
+            ctx.moveTo(colX[i], y);
+            ctx.lineTo(colX[i], y + theadH);
+            ctx.stroke();
+          }
+        });
+        y += theadH;
+
+        const bodyStartY = y;
+        pagePairs.forEach(pair => {
+          const L = pair.L;
+          const R = pair.R;
+
+          if (R && R.kind === 'sec_hdr') {
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(colX[2], y, colW[2] + colW[3] + colW[4], rowH);
+          }
+
+          // Left side
+          if (L) {
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'left';
+            const subNote = [L.hasCustomDate ? L.dateTag : '', L.remark || ''].filter(Boolean).join(' • ');
+            if (subNote) {
+              ctx.font = `700 15px ${fontStack}`;
+              ctx.fillText(L.label, colX[0] + 10, y + 20, colW[0] - 18);
+              ctx.fillStyle = '#475569';
+              ctx.font = `500 11.5px ${fontStack}`;
+              ctx.fillText(subNote, colX[0] + 10, y + 37, colW[0] - 18);
+            } else {
+              ctx.font = `700 15.5px ${fontStack}`;
+              ctx.fillText(L.label, colX[0] + 10, y + 29, colW[0] - 18);
+            }
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'right';
+            ctx.font = `700 15.5px ${fontStack}`;
+            ctx.fillText(L.amount.toLocaleString('en-IN'), colX[1] + colW[1] - 10, y + 29, colW[1] - 16);
+          }
+
+          // Right side
+          if (R) {
+            if (R.kind === 'sec_hdr') {
+              ctx.fillStyle = '#0f172a';
+              ctx.textAlign = 'left';
+              ctx.font = `900 15.5px ${fontStack}`;
+              ctx.fillText(R.label, colX[2] + 10, y + 29, colW[2] - 18);
+              ctx.textAlign = 'right';
+              ctx.fillText((R.total || 0).toLocaleString('en-IN'), colX[4] + colW[4] - 10, y + 29, colW[4] - 16);
+            } else if (R.kind === 'sub_empty') {
+              ctx.fillStyle = '#94a3b8';
+              ctx.textAlign = 'left';
+              ctx.font = `600 14px ${fontStack}`;
+              ctx.fillText(R.label, colX[2] + 22, y + 29, colW[2] - 28);
+            } else if (R.kind === 'sub') {
+              const it = R.item;
+              const subNote = [it.remark || ''].filter(Boolean).join(' • ');
+              ctx.fillStyle = '#1e293b';
+              ctx.textAlign = 'left';
+              if (subNote) {
+                ctx.font = `600 14px ${fontStack}`;
+                ctx.fillText(it.label, colX[2] + 22, y + 20, colW[2] - 28);
+                ctx.fillStyle = '#475569';
+                ctx.font = `500 11px ${fontStack}`;
+                ctx.fillText(subNote, colX[2] + 22, y + 36, colW[2] - 28);
+              } else {
+                ctx.font = `600 14.5px ${fontStack}`;
+                ctx.fillText(it.label, colX[2] + 22, y + 29, colW[2] - 28);
+              }
+              if (R.subAmt !== null) {
+                ctx.fillStyle = '#334155';
+                ctx.textAlign = 'right';
+                ctx.font = `600 14.5px ${fontStack}`;
+                ctx.fillText(R.subAmt.toLocaleString('en-IN'), colX[3] + colW[3] - 10, y + 29, colW[3] - 16);
+              }
+            } else if (R.kind === 'main') {
+              const it = R.item;
+              const subNote = [it.hasCustomDate ? it.dateTag : '', it.remark || ''].filter(Boolean).join(' • ');
+              ctx.fillStyle = '#0f172a';
+              ctx.textAlign = 'left';
+              if (subNote) {
+                ctx.font = `700 15px ${fontStack}`;
+                ctx.fillText(it.label, colX[2] + 10, y + 20, colW[2] - 18);
+                ctx.fillStyle = '#475569';
+                ctx.font = `500 11.5px ${fontStack}`;
+                ctx.fillText(subNote, colX[2] + 10, y + 37, colW[2] - 18);
+              } else {
+                ctx.font = `700 15.5px ${fontStack}`;
+                ctx.fillText(it.label, colX[2] + 10, y + 29, colW[2] - 18);
+              }
+              ctx.fillStyle = '#0f172a';
+              ctx.textAlign = 'right';
+              ctx.font = `700 15.5px ${fontStack}`;
+              ctx.fillText(it.amount.toLocaleString('en-IN'), colX[4] + colW[4] - 10, y + 29, colW[4] - 16);
+            }
+          }
+
+          // Row border
+          ctx.beginPath();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
+          ctx.moveTo(PAD, y + rowH);
+          ctx.lineTo(PAD + INNER_W, y + rowH);
+          ctx.stroke();
+
+          y += rowH;
+        });
+
+        // Vertical lines
+        for (let i = 0; i <= 5; i++) {
+          const lx = i === 5 ? PAD + INNER_W : colX[i];
+          ctx.beginPath();
+          ctx.strokeStyle = (i === 0 || i === 2 || i === 5) ? '#0f172a' : '#cbd5e1';
+          ctx.lineWidth = (i === 0 || i === 2 || i === 5) ? 2 : 1;
+          ctx.moveTo(lx, bodyStartY);
+          ctx.lineTo(lx, y);
+          ctx.stroke();
+        }
+
+        if (isLast) {
+          // Total row
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(PAD, y, INNER_W, totalH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(PAD, y, INNER_W, totalH);
+          ctx.beginPath();
+          ctx.moveTo(colX[2], y);
+          ctx.lineTo(colX[2], y + totalH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `900 18px ${fontStack}`;
+          ctx.textAlign = 'left';
+          ctx.fillText('કુલ', colX[0] + 10, y + 31);
+          ctx.textAlign = 'right';
+          ctx.fillText(bs.leftTotal.toLocaleString('en-IN'), colX[1] + colW[1] - 10, y + 31);
+          ctx.textAlign = 'left';
+          ctx.fillText('કુલ', colX[2] + 10, y + 31);
+          ctx.textAlign = 'right';
+          ctx.fillText(bs.rightTotal.toLocaleString('en-IN'), colX[4] + colW[4] - 10, y + 31);
+          y += totalH;
+
+          // Optional Report Remark
+          if (bs.reportRemark) {
+            ctx.fillStyle = '#334155';
+            ctx.font = `600 14px ${fontStack}`;
+            ctx.textAlign = 'left';
+            ctx.fillText(`નોંધ: ${bs.reportRemark}`, PAD + 4, y + 26, INNER_W - 8);
+          }
+
+          // Signatures
+          const sigY = H - PAD - footerH - 22;
+          const sigLabels = ['મંત્રીશ્રીની સહી', 'ખજાનચીની સહી', 'પ્રમુખશ્રીની સહી'];
+          const sigW = (INNER_W - 80) / 3;
+          sigLabels.forEach((lbl, idx) => {
+            const sx = PAD + idx * (sigW + 40);
+            ctx.beginPath();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(sx, sigY - 24);
+            ctx.lineTo(sx + sigW, sigY - 24);
+            ctx.stroke();
+            ctx.fillStyle = '#334155';
+            ctx.font = `700 16px ${fontStack}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(lbl, sx + sigW / 2, sigY);
+          });
+        }
+
+        // Mandatory NextGen footer
+        const footY = H - PAD - 12;
+        ctx.beginPath();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(PAD, footY - 28);
+        ctx.lineTo(PAD + INNER_W, footY - 28);
+        ctx.stroke();
+        ctx.fillStyle = '#475569';
+        ctx.font = `600 15px ${fontStack}`;
+        ctx.textAlign = 'left';
+        const leftFoot = totalPages > 1
+          ? `પ્રિન્ટ તારીખ: ${formatDisplayDateDDMMYYYY(getLocalTodayIso())}   |   પાનું ${pIdx + 1} / ${totalPages}`
+          : `પ્રિન્ટ તારીખ: ${formatDisplayDateDDMMYYYY(getLocalTodayIso())}`;
+        ctx.fillText(leftFoot, PAD, footY);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 16px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText('Report is generated by NextGen', PAD + INNER_W, footY);
+
+        const jpegBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+        if (!jpegBlob) throw new Error('Balance sheet page render failed');
+        const bytes = new Uint8Array(await jpegBlob.arrayBuffer());
+        jpegPages.push({ width: W, height: H, bytes });
+      }
+      return jpegPages;
+    }
+
+    function triggerBlobDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    window.downloadSelectedCustomReportPdf = async function() {
+      const statusEl = document.getElementById('cr-share-status');
+      if (statusEl) { statusEl.classList.add('hidden'); statusEl.innerHTML = ''; }
+      try {
+        setCrPdfLoading(true, 'PDF તૈયાર થઈ રહી છે...');
+        const { blob, fileName } = await buildSelectedReportPdfBlob();
+        if (!blob) throw new Error('PDF creation failed');
+        triggerBlobDownload(blob, fileName);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerHTML = `<span style="color:#b91c1c;font-weight:700;">PDF બનાવવામાં ભૂલ આવી. ફરી પ્રયાસ કરો.</span>`;
+        }
+      } finally {
+        setCrPdfLoading(false);
+      }
+    };
+
+    window.shareSelectedCustomReportWhatsApp = async function() {
+      const statusEl = document.getElementById('cr-share-status');
+      if (statusEl) { statusEl.classList.add('hidden'); statusEl.innerHTML = ''; }
+      try {
+        setCrPdfLoading(true, 'WhatsApp માટે PDF તૈયાર થઈ રહી છે...');
+        const { blob, fileName, summaryText, title } = await buildSelectedReportPdfBlob();
+        if (!blob) throw new Error('PDF creation failed');
+
+        const pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] }) && navigator.share) {
+          setCrPdfLoading(false);
+          try {
+            await navigator.share({
+              files: [pdfFile],
+              title,
+              text: summaryText
+            });
+            return;
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === 'AbortError') return;
+          }
+        }
+
+        // Fallback for browsers that do not support direct PDF file sharing
+        triggerBlobDownload(blob, fileName);
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="color:#334155;font-weight:600;">PDF ડાઉનલોડ થઈ ગઈ છે — WhatsApp ખોલી PDF Attach કરો.</span>
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="background:#16a34a;color:#ffffff;padding:5px 10px;border-radius:6px;text-decoration:none;font-weight:800;font-size:10px;white-space:nowrap;">WhatsApp ખોલો →</a>
+          </div>`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerHTML = `<span style="color:#b91c1c;font-weight:700;">PDF શેર તૈયાર કરવામાં ભૂલ આવી.</span>`;
+        }
+      } finally {
+        setCrPdfLoading(false);
+      }
+    };
   </script>
 
   <!-- EDIT MEMBER FULL DETAILS MODAL -->
@@ -12251,99 +14630,94 @@
 
   <!-- FULLSCREEN FLOATING CUSTOM REPORTS SECTION -->
   <div class="modal-fullscreen-backdrop hidden" id="modal-custom-reports" style="background: #f1f5f9;">
-    <div class="modal-fullscreen-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; border-bottom: none; padding: 14px 18px;">
-      <div style="display: flex; align-items: center; gap: 11px;">
-        <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    <div class="modal-fullscreen-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; border-bottom: none; padding: 12px 14px; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+        <div style="width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         </div>
-        <div>
-          <h3 style="font-weight: 800; font-size: 14.5px; color: #ffffff; margin: 0;">બલાઢા ક્રેડિટ સોસાયટી - રિપોર્ટ સેન્ટર</h3>
-          <p style="font-size: 9.5px; color: rgba(255,255,255,0.82); margin: 2px 0 0 0;">A4 Vertical PDF હિસાબ પત્રક જનરેટર</p>
+        <div style="min-width: 0;">
+          <h3 style="font-weight: 800; font-size: 13.5px; color: #ffffff; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">રિપોર્ટ સેન્ટર (Reports)</h3>
+          <p style="font-size: 9px; color: rgba(255,255,255,0.82); margin: 2px 0 0 0;">PDF રિપોર્ટ અને WhatsApp શેર</p>
         </div>
       </div>
-      <button type="button" class="modal-close" onclick="closeModal('modal-custom-reports')" style="font-size: 17px; padding: 6px 11px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.14); color: #ffffff; border-radius: 8px; cursor: pointer;" title="બંધ કરો">✕</button>
+      <button type="button" class="modal-close" onclick="closeModal('modal-custom-reports')" style="font-size: 16px; padding: 5px 10px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.14); color: #ffffff; border-radius: 8px; cursor: pointer; flex-shrink: 0;" title="બંધ કરો">✕</button>
     </div>
 
-    <div class="modal-fullscreen-body space-y-3" style="max-width: 980px; background: #f1f5f9; padding: 14px;">
+    <div class="modal-fullscreen-body space-y-3" style="max-width: 980px; background: #f1f5f9; padding: 12px 12px 18px 12px;">
+      <!-- Report Selection Card -->
+      <div class="card space-y-2" style="border: 1px solid #cbd5e1; padding: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
+        <label for="custom-report-type-select" style="font-size: 10px; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.4px; display: block;">રિપોર્ટ પસંદ કરો (Select Report)</label>
+        <select id="custom-report-type-select" class="form-select" onchange="setCustomReportType(this.value)" style="width: 100%; font-size: 12px; font-weight: 700; color: #0f172a; padding: 9px 10px; border-color: #94a3b8; background: #ffffff;">
+          <option value="overall_summary" selected>1= Overall Summary (સભ્યવાર સંપૂર્ણ હિસાબ)</option>
+          <option value="dashboard_summary">2= Dashboard Summary (મુખ્ય ફંડ અને બેંક સિલક)</option>
+          <option value="pending_emi">3= Pending EMI List (બાકી EMI યાદી)</option>
+          <option value="current_month_pending_emi_names">4= ચાલુ મહિનાના બાકી EMI નામો (Only Names)</option>
+        </select>
+      </div>
+
       <!-- Upper Filter Controls -->
-      <div class="card space-y-3" style="border: 1px solid #cbd5e1; padding: 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
+      <div id="custom-report-filter-card" class="card space-y-3" style="border: 1px solid #cbd5e1; padding: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <span style="font-size: 11px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.4px;">તારીખ / મહિનો ફિલ્ટર</span>
-          <span id="custom-report-date-badge" style="font-size: 10px; font-weight: 700; color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe; padding: 3px 10px; border-radius: 6px;">તારીખ- - / - / - સુધીનો હિસાબ</span>
+          <span style="font-size: 10.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.4px;">તારીખ / મહિનો ફિલ્ટર</span>
+          <span id="custom-report-date-badge" style="font-size: 9.5px; font-weight: 700; color: #334155; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 3px 8px; border-radius: 6px;">તારીખ- - / - / - સુધીનો હિસાબ</span>
         </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-          <button type="button" id="btn-cr-filter-today" onclick="setCustomReportFilter('today')" class="btn btn-secondary" style="width: auto; padding: 7px 12px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">આજે (Today)</button>
-          <button type="button" id="btn-cr-filter-month" onclick="setCustomReportFilter('month')" class="btn btn-secondary" style="width: auto; padding: 7px 12px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">આ મહિનો (This Month)</button>
-          <button type="button" id="btn-cr-filter-last-month" onclick="setCustomReportFilter('last_month')" class="btn btn-secondary" style="width: auto; padding: 7px 12px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">ગયો મહિનો (Last Month)</button>
-          <button type="button" id="btn-cr-filter-select-month" onclick="setCustomReportFilter('select_month')" class="btn btn-secondary" style="width: auto; padding: 7px 12px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">મહિનો પસંદ કરો</button>
-          <button type="button" id="btn-cr-filter-custom" onclick="setCustomReportFilter('custom')" class="btn btn-secondary" style="width: auto; padding: 7px 12px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">કસ્ટમ તારીખ</button>
-          <button type="button" id="btn-cr-filter-all" onclick="setCustomReportFilter('all')" class="btn btn-secondary" style="width: auto; padding: 7px 12px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">બધો હિસાબ (All)</button>
+        <div class="cr-filter-btns">
+          <button type="button" id="btn-cr-filter-today" onclick="setCustomReportFilter('today')" class="btn btn-secondary" style="width: auto; padding: 7px 11px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">આજે</button>
+          <button type="button" id="btn-cr-filter-month" onclick="setCustomReportFilter('month')" class="btn btn-secondary" style="width: auto; padding: 7px 11px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">આ મહિનો</button>
+          <button type="button" id="btn-cr-filter-last-month" onclick="setCustomReportFilter('last_month')" class="btn btn-secondary" style="width: auto; padding: 7px 11px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">ગયો મહિનો</button>
+          <button type="button" id="btn-cr-filter-select-month" onclick="setCustomReportFilter('select_month')" class="btn btn-secondary" style="width: auto; padding: 7px 11px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">મહિનો પસંદ</button>
+          <button type="button" id="btn-cr-filter-custom" onclick="setCustomReportFilter('custom')" class="btn btn-secondary" style="width: auto; padding: 7px 11px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">કસ્ટમ તારીખ</button>
+          <button type="button" id="btn-cr-filter-all" onclick="setCustomReportFilter('all')" class="btn btn-secondary" style="width: auto; padding: 7px 11px; font-size: 10.5px; font-weight: 700; border-radius: 8px;">બધો હિસાબ</button>
         </div>
 
-        <div id="custom-report-month-wrap" class="hidden" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 4px; border-top: 1px dashed #cbd5e1;">
+        <div id="custom-report-month-wrap" class="hidden" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed #cbd5e1;">
           <label for="custom-report-month" style="font-size: 10.5px; font-weight: 700; color: #334155;">મહિનો અને વર્ષ:</label>
-          <input type="month" id="custom-report-month" onchange="handleCustomReportMonthChange()" class="form-input" style="width: auto; min-width: 175px; padding: 6px 10px; font-size: 11px;">
+          <input type="month" id="custom-report-month" onchange="handleCustomReportMonthChange()" class="form-input" style="flex: 1; min-width: 160px; padding: 6px 10px; font-size: 11px;">
         </div>
 
-        <div id="custom-report-date-wrap" class="hidden" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 4px; border-top: 1px dashed #cbd5e1;">
+        <div id="custom-report-date-wrap" class="hidden cr-date-grid" style="padding-top: 6px; border-top: 1px dashed #cbd5e1;">
           <div>
             <label for="custom-report-start-date" class="form-label" style="font-size: 10px; margin-bottom: 3px;">શરૂઆતની તારીખ (From)</label>
-            <input type="date" id="custom-report-start-date" onchange="renderCustomReportPreview()" class="form-input" style="padding: 6px 10px; font-size: 11px;">
+            <input type="date" id="custom-report-start-date" onchange="renderCustomReportPreview()" class="form-input" style="padding: 6px 10px; font-size: 11px; width: 100%;">
           </div>
           <div>
             <label for="custom-report-end-date" class="form-label" style="font-size: 10px; margin-bottom: 3px;">અંતિમ તારીખ (To / સુધી)</label>
-            <input type="date" id="custom-report-end-date" onchange="renderCustomReportPreview()" class="form-input" style="padding: 6px 10px; font-size: 11px;">
+            <input type="date" id="custom-report-end-date" onchange="renderCustomReportPreview()" class="form-input" style="padding: 6px 10px; font-size: 11px; width: 100%;">
           </div>
         </div>
       </div>
 
       <!-- KPI Summary Strip -->
-      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
-        <div class="card" style="padding: 10px 12px; border: 1px solid #cbd5e1; border-left: 3.5px solid #0f172a;">
-          <span style="font-size: 9px; font-weight: 700; color: #64748b; display: block;">કુલ સભ્યો</span>
-          <strong id="cr-kpi-members" style="font-size: 15px; font-weight: 900; color: #0f172a; display: block; margin-top: 2px;">0</strong>
+      <div id="custom-report-kpi-grid" class="cr-kpi-grid">
+        <div class="card" style="padding: 10px 11px; border: 1px solid #cbd5e1; border-left: 3px solid #0f172a;">
+          <span id="cr-kpi-lbl-1" style="font-size: 9px; font-weight: 700; color: #64748b; display: block;">કુલ સભ્યો</span>
+          <strong id="cr-kpi-members" style="font-size: 14px; font-weight: 900; color: #0f172a; display: block; margin-top: 2px; font-variant-numeric: tabular-nums;">0</strong>
         </div>
-        <div class="card" style="padding: 10px 12px; border: 1px solid #cbd5e1; border-left: 3.5px solid #2563eb;">
-          <span style="font-size: 9px; font-weight: 700; color: #64748b; display: block;">કુલ શેર</span>
-          <strong id="cr-kpi-shares" style="font-size: 15px; font-weight: 900; color: #1d4ed8; display: block; margin-top: 2px;">0</strong>
+        <div class="card" style="padding: 10px 11px; border: 1px solid #cbd5e1; border-left: 3px solid #475569;">
+          <span id="cr-kpi-lbl-2" style="font-size: 9px; font-weight: 700; color: #64748b; display: block;">કુલ શેર</span>
+          <strong id="cr-kpi-shares" style="font-size: 14px; font-weight: 900; color: #0f172a; display: block; margin-top: 2px; font-variant-numeric: tabular-nums;">0</strong>
         </div>
-        <div class="card" style="padding: 10px 12px; border: 1px solid #cbd5e1; border-left: 3.5px solid #059669;">
-          <span style="font-size: 9px; font-weight: 700; color: #64748b; display: block;">સભાસદ ફાળો</span>
-          <strong id="cr-kpi-savings" style="font-size: 15px; font-weight: 900; color: #047857; display: block; margin-top: 2px;">₹0</strong>
+        <div class="card" style="padding: 10px 11px; border: 1px solid #cbd5e1; border-left: 3px solid #475569;">
+          <span id="cr-kpi-lbl-3" style="font-size: 9px; font-weight: 700; color: #64748b; display: block;">સભાસદ ફાળો</span>
+          <strong id="cr-kpi-savings" style="font-size: 14px; font-weight: 900; color: #0f172a; display: block; margin-top: 2px; font-variant-numeric: tabular-nums;">₹0</strong>
         </div>
-        <div class="card" style="padding: 10px 12px; border: 1px solid #cbd5e1; border-left: 3.5px solid #dc2626;">
-          <span style="font-size: 9px; font-weight: 700; color: #64748b; display: block;">કુલ બાકી લોન</span>
-          <strong id="cr-kpi-remaining" style="font-size: 15px; font-weight: 900; color: #b91c1c; display: block; margin-top: 2px;">₹0</strong>
+        <div class="card" style="padding: 10px 11px; border: 1px solid #cbd5e1; border-left: 3px solid #0f172a;">
+          <span id="cr-kpi-lbl-4" style="font-size: 9px; font-weight: 700; color: #64748b; display: block;">કુલ બાકી લોન</span>
+          <strong id="cr-kpi-remaining" style="font-size: 14px; font-weight: 900; color: #0f172a; display: block; margin-top: 2px; font-variant-numeric: tabular-nums;">₹0</strong>
         </div>
       </div>
 
-      <!-- Report Action Buttons List -->
-      <div class="card space-y-2" style="border: 1px solid #cbd5e1; padding: 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
-        <div style="font-size: 10px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">ઉપલબ્ધ રિપોર્ટ્સ (Available Reports)</div>
-        <button type="button" id="btn-report-overall-summary" onclick="generateOverallSummaryPdfReport()" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; border-radius: 12px; border: 1.5px solid #1d4ed8; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1e3a8a; cursor: pointer; text-align: left; box-shadow: 0 2px 8px rgba(37,99,235,0.12);">
-          <div style="display: flex; align-items: center; gap: 11px;">
-            <div style="width: 38px; height: 38px; border-radius: 9px; background: #1d4ed8; color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </div>
-            <div>
-              <div style="font-size: 13.5px; font-weight: 900; color: #0f172a;">1= Overall Summary</div>
-              <div style="font-size: 9.5px; color: #334155; margin-top: 2px; font-weight: 600;">બધા સભ્યોનો A4 Vertical PDF રિપોર્ટ (શેર, ફાળો, જૂની/નવી/કુલ/જમા/બાકી લોન)</div>
-            </div>
-          </div>
-          <span style="font-size: 10.5px; font-weight: 800; background: #1d4ed8; color: #ffffff; padding: 7px 13px; border-radius: 8px; white-space: nowrap;">PDF ડાઉનલોડ</span>
-        </button>
-      </div>
-
-      <!-- Live Preview Table -->
+      <!-- Live Preview -->
       <div class="card space-y-2" style="border: 1px solid #cbd5e1; padding: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <span style="font-size: 11px; font-weight: 800; color: #0f172a;">લાઈવ પ્રિવ્યુ (1= Overall Summary)</span>
-          <span id="custom-report-member-count" style="font-size: 10px; font-weight: 700; color: #475569; background: #f1f5f9; padding: 2px 8px; border-radius: 6px;">કુલ સભ્યો: 0</span>
+          <span id="custom-report-preview-title" style="font-size: 11px; font-weight: 800; color: #0f172a;">લાઈવ પ્રિવ્યુ (1= Overall Summary)</span>
+          <span id="custom-report-member-count" style="font-size: 9.5px; font-weight: 700; color: #475569; background: #f1f5f9; padding: 2px 8px; border-radius: 6px;">કુલ સભ્યો: 0</span>
         </div>
-        <div style="width: 100%; overflow-x: auto; border: 1px solid #94a3b8; border-radius: 8px; background: #ffffff;">
-          <table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 10.5px;">
-            <thead>
+
+        <div id="custom-report-table-wrap" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #94a3b8; border-radius: 8px; background: #ffffff;">
+          <table style="width: 100%; min-width: 680px; border-collapse: collapse; font-size: 10.5px;">
+            <thead id="custom-report-preview-thead">
               <tr style="background: #1e293b; color: #ffffff; font-weight: 800;">
                 <th style="padding: 9px 8px; text-align: left;">નામ</th>
                 <th style="padding: 9px 6px; text-align: center;">શેરની સંખ્યા</th>
@@ -12359,10 +14733,140 @@
             <tfoot id="custom-report-preview-tfoot"></tfoot>
           </table>
         </div>
+
+        <div id="custom-report-dash-preview" class="cr-dash-preview-grid hidden"></div>
+
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid #e2e8f0;">
-          <span style="font-size: 10px; font-weight: 800; color: #334155;">Report is generated by NextGen</span>
-          <button type="button" class="btn btn-secondary" style="width: auto; padding: 8px 18px; font-size: 11px; font-weight: 700;" onclick="closeModal('modal-custom-reports')">બંધ કરો (Close)</button>
+          <span style="font-size: 9.5px; font-weight: 800; color: #475569;">Report is generated by NextGen</span>
+          <span style="font-size: 9px; color: #64748b; font-weight: 600;">નીચેથી PDF ડાઉનલોડ અથવા WhatsApp શેર કરો</span>
         </div>
+      </div>
+    </div>
+
+    <!-- Bottom Sticky PDF Download & WhatsApp Share Bar -->
+    <div class="cr-action-bar">
+      <div style="max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; justify-content: flex-start; align-items: center;">
+          <span id="cr-bottom-report-lbl" style="font-size: 10px; font-weight: 700; color: #334155;">1= Overall Summary</span>
+        </div>
+        <div class="cr-action-grid">
+          <button type="button" id="btn-report-overall-summary" onclick="downloadSelectedCustomReportPdf()" class="cr-action-btn" style="background: #0f172a; color: #ffffff;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+            PDF ડાઉનલોડ
+          </button>
+          <button type="button" id="btn-cr-share-wa" onclick="shareSelectedCustomReportWhatsApp()" class="cr-action-btn" style="background: #16a34a; color: #ffffff;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            WhatsApp શેર (PDF)
+          </button>
+        </div>
+        <div id="cr-share-status" class="hidden" style="font-size: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 9px;"></div>
+      </div>
+    </div>
+
+    <!-- Balance Sheet Entry Editor Modal (Press & Hold / Add Manual / Custom Dates / Remarks) -->
+    <div id="modal-cr-bs-field-editor" class="cr-bs-modal-backdrop hidden" onclick="if(event.target===this) closeCrBsFieldEditor()">
+      <div class="cr-bs-modal-card">
+        <div style="background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #ffffff; padding: 12px 14px; border-radius: 13px 13px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <div>
+            <h4 id="cr-bs-ed-title" style="margin: 0; font-size: 13px; font-weight: 800;">એન્ટ્રી ફેરફાર</h4>
+            <p style="margin: 2px 0 0 0; font-size: 9px; color: rgba(255,255,255,0.8);">કસ્ટમ તારીખ ક્રોસ-ચેક, મેન્યુઅલ રકમ અને નોંધ</p>
+          </div>
+          <button type="button" onclick="closeCrBsFieldEditor()" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 7px; padding: 4px 9px; cursor: pointer; font-size: 14px;">✕</button>
+        </div>
+
+        <div style="padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+          <div id="cr-bs-ed-section-wrap" class="hidden">
+            <label for="cr-bs-ed-section" class="form-label" style="font-size: 10px;">બાજુ / વિભાગ પસંદ કરો</label>
+            <select id="cr-bs-ed-section" class="form-select" style="font-size: 11.5px;">
+              <option value="left">જમા / મૂડી બાજુ (Left Side)</option>
+              <option value="right">ઉધાર / મિલકત બાજુ (Right Side)</option>
+              <option value="deposit_share">ડિપોઝિટ શેર ખાતે ઉધાર (Sub-item)</option>
+              <option value="expense">ખર્ચ (Expense Sub-item)</option>
+            </select>
+          </div>
+
+          <div id="cr-bs-ed-source-wrap" class="hidden">
+            <label for="cr-bs-ed-source" class="form-label" style="font-size: 10px;">ડેટા સ્રોત (Cross-check Source)</label>
+            <select id="cr-bs-ed-source" class="form-select" onchange="refreshCrBsEditorCrossCheck()" style="font-size: 11.5px;">
+              <option value="manual">મેન્યુઅલ (હાથે લખેલી રકમ)</option>
+              <option value="other_expense">ખર્ચ વ્યવહારો (Expenses)</option>
+              <option value="other_income">દાન / ભોજનદાતા / અન્ય આવક</option>
+              <option value="loan_disbursal">નવી લોન (Loan Disbursal)</option>
+              <option value="loan_repayment">લોન જમા (Loan Repayment)</option>
+              <option value="interest_all">વ્યાજ (લોન + બેંક વ્યાજ)</option>
+              <option value="loan_interest">માત્ર લોન વ્યાજ</option>
+              <option value="bank_interest">માત્ર બેંક વ્યાજ</option>
+              <option value="new_shares">નવા શેર (Share Capital)</option>
+              <option value="savings">શેર ફાળો / માસિક બચત</option>
+              <option value="sabhasad_deposit">ડિપોઝિટ</option>
+              <option value="kedavli_fund">કેડવલી ફંડ</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cr-bs-ed-label" class="form-label" style="font-size: 10px;">વિગત / નામ</label>
+            <input type="text" id="cr-bs-ed-label" class="form-input" placeholder="દા.ત. મંદિર હવન ખર્ચ / ભોજનદાતા..." style="font-size: 12px;">
+          </div>
+
+          <div class="cr-date-grid">
+            <div>
+              <label for="cr-bs-ed-mode" class="form-label" style="font-size: 10px;">રકમ મોડ</label>
+              <select id="cr-bs-ed-mode" class="form-select" onchange="refreshCrBsEditorCrossCheck()" style="font-size: 11.5px;">
+                <option value="auto">ઓટો (ડેટાબેઝ ક્રોસ-ચેક)</option>
+                <option value="manual">મેન્યુઅલ (Custom ₹)</option>
+              </select>
+            </div>
+            <div id="cr-bs-ed-amount-wrap" class="hidden">
+              <label for="cr-bs-ed-amount" class="form-label" style="font-size: 10px;">રકમ (₹)</label>
+              <input type="number" id="cr-bs-ed-amount" class="form-input" inputmode="numeric" placeholder="0" style="font-size: 12px; font-weight: 700;">
+            </div>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px; display: flex; flex-direction: column; gap: 7px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 10px; font-weight: 800; color: #0f172a;">આ ફિલ્ડ માટે કસ્ટમ તારીખ (Optional)</span>
+              <button type="button" onclick="clearCrBsEditorDates()" style="background: none; border: none; color: #1d4ed8; font-size: 9.5px; font-weight: 700; cursor: pointer;">તારીખ રીસેટ</button>
+            </div>
+            <div class="cr-date-grid">
+              <div>
+                <label for="cr-bs-ed-start" class="form-label" style="font-size: 9.5px;">શરૂઆતની તારીખ</label>
+                <input type="date" id="cr-bs-ed-start" onchange="refreshCrBsEditorCrossCheck()" class="form-input" style="font-size: 11px;">
+              </div>
+              <div>
+                <label for="cr-bs-ed-end" class="form-label" style="font-size: 9.5px;">અંતિમ તારીખ</label>
+                <input type="date" id="cr-bs-ed-end" onchange="refreshCrBsEditorCrossCheck()" class="form-input" style="font-size: 11px;">
+              </div>
+            </div>
+            <div id="cr-bs-ed-crosscheck" style="font-size: 10px; color: #334155; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 6px 8px;"></div>
+          </div>
+
+          <div>
+            <label for="cr-bs-ed-remark" class="form-label" style="font-size: 10px;">નોંધ / Remark (Optional)</label>
+            <input type="text" id="cr-bs-ed-remark" class="form-input" placeholder="દા.ત. ભોજન બેસતા વર્ષના દિવસે..." style="font-size: 11.5px;">
+          </div>
+
+          <label style="display: flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 700; color: #334155; cursor: pointer;">
+            <input type="checkbox" id="cr-bs-ed-hidden" style="width: 15px; height: 15px;">
+            આ એન્ટ્રી રિપોર્ટમાંથી છુપાવો (Hide)
+          </label>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+            <button type="button" id="cr-bs-ed-delete-btn" onclick="deleteCrBsCustomField()" class="hidden" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 8px; padding: 8px 12px; font-size: 11px; font-weight: 800; cursor: pointer;">ડિલીટ</button>
+            <div style="display: flex; gap: 8px; margin-left: auto;">
+              <button type="button" onclick="closeCrBsFieldEditor()" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 14px; font-size: 11px; font-weight: 700; cursor: pointer;">રદ કરો</button>
+              <button type="button" onclick="saveCrBsFieldEditor()" style="background: #0f172a; color: #ffffff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 11px; font-weight: 800; cursor: pointer;">સાચવો</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDF Generation Loading Overlay -->
+    <div id="cr-pdf-loading-overlay" class="cr-pdf-loading-overlay hidden" role="status" aria-live="polite">
+      <div class="cr-pdf-loading-card">
+        <div class="cr-pdf-spinner"></div>
+        <div id="cr-pdf-loading-text" style="font-size: 12.5px; font-weight: 800; color: #0f172a;">PDF તૈયાર થઈ રહી છે...</div>
+        <div style="font-size: 10px; color: #64748b; font-weight: 600;">કૃપા કરીને થોડી ક્ષણ રાહ જુઓ</div>
       </div>
     </div>
   </div>
