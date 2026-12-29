@@ -334,7 +334,7 @@
     }
     .cr-action-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr;
       gap: 8px;
     }
     .cr-action-btn {
@@ -563,7 +563,7 @@
         padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)) 12px;
       }
       .cr-action-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
       }
     }
     @media (max-width: 400px) {
@@ -1415,13 +1415,13 @@
                   </div>
                   <div style="min-width: 0;">
                     <h4 style="margin: 0; font-size: 13px; font-weight: 800; color: #ffffff; letter-spacing: 0.2px;" data-gu="રિપોર્ટ પત્રક (Reports)" data-en="Society Reports">રિપોર્ટ પત્રક (Reports)</h4>
-                    <p style="margin: 2px 0 0 0; font-size: 9.5px; color: rgba(255,255,255,0.8);" data-gu="PDF રિપોર્ટ અને WhatsApp શેર" data-en="PDF reports & WhatsApp share">PDF રિપોર્ટ અને WhatsApp શેર</p>
+                    <p style="margin: 2px 0 0 0; font-size: 9.5px; color: rgba(255,255,255,0.8);" data-gu="PDF રિપોર્ટ ડાઉનલોડ" data-en="PDF report download">PDF રિપોર્ટ ડાઉનલોડ</p>
                   </div>
                 </div>
                 <span style="font-size: 8.5px; font-weight: 700; color: #e2e8f0; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); padding: 3px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;">PDF</span>
               </div>
               <div class="cr-card-footer">
-                <span style="font-size: 10px; color: #475569; font-weight: 600; line-height: 1.4;" data-gu="રિપોર્ટ પસંદ કરો, PDF ડાઉનલોડ કરો અથવા સીધા WhatsApp પર PDF શેર કરો." data-en="Select report, download PDF, or share PDF directly to WhatsApp.">રિપોર્ટ પસંદ કરો, PDF ડાઉનલોડ કરો અથવા સીધા WhatsApp પર PDF શેર કરો.</span>
+                <span style="font-size: 10px; color: #475569; font-weight: 600; line-height: 1.4;" data-gu="રિપોર્ટ પસંદ કરો અને PDF ડાઉનલોડ કરો." data-en="Select a report and download the PDF.">રિપોર્ટ પસંદ કરો અને PDF ડાઉનલોડ કરો.</span>
                 <button type="button" id="btn-open-custom-reports" onclick="openCustomReportsModal()" class="btn btn-gradient" style="width: auto; padding: 9px 16px; font-size: 11px; font-weight: 800; background: #0f172a; border-radius: 9px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(15,23,42,0.18);">
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
                   <span data-gu="રિપોર્ટ જનરેટ કરો" data-en="Generate Report">રિપોર્ટ જનરેટ કરો</span>
@@ -12734,11 +12734,9 @@
       const overlay = document.getElementById('cr-pdf-loading-overlay');
       const msgEl = document.getElementById('cr-pdf-loading-text');
       const pdfBtn = document.getElementById('btn-report-overall-summary');
-      const waBtn = document.getElementById('btn-cr-share-wa');
       if (msgEl && message) msgEl.textContent = message;
       if (overlay) overlay.classList.toggle('hidden', !isLoading);
       if (pdfBtn) pdfBtn.disabled = !!isLoading;
-      if (waBtn) waBtn.disabled = !!isLoading;
     }
 
     // Pure-JS valid PDF 1.4 builder wrapping one or more A4 JPEG pages (zero external libraries)
@@ -14378,7 +14376,7 @@
     }
 
     function buildPrintableHtmlFromJpegPages(jpegPages, title) {
-      const safeTitle = String(title || 'BCS Report').replace(/[<>&"']/g, '');
+      const safeTitle = String(title || 'BCS_Report').replace(/[<>&"']/g, '').replace(/\s+/g, '_').replace(/[^a-zA-Z0-9._-]/g, '').replace(/_+/g, '_').replace(/^[_-]+|[_-]+$/g, '') || 'BCS_Report';
       const pagesHtml = (jpegPages || []).map(p => {
         const b64 = uint8ToBase64(p.bytes);
         return `<div class="pdf-page"><img src="data:image/jpeg;base64,${b64}" alt="page" /></div>`;
@@ -14412,7 +14410,8 @@
         const { blob, fileName, title, jpegPages } = await buildSelectedReportPdfBlob();
         if (!blob) throw new Error('PDF creation failed');
         if (isAndroidWebViewBridge() && Array.isArray(jpegPages) && jpegPages.length > 0) {
-          const printableHtml = buildPrintableHtmlFromJpegPages(jpegPages, fileName.replace(/\.pdf$/i, '') || title);
+          const safeJobTitle = String(fileName || title || 'BCS_Report').replace(/\.pdf$/i, '').replace(/\s+/g, '_').replace(/[^a-zA-Z0-9._-]/g, '').replace(/_+/g, '_').replace(/^[_-]+|[_-]+$/g, '') || 'BCS_Report';
+          const printableHtml = buildPrintableHtmlFromJpegPages(jpegPages, safeJobTitle);
           setCrPdfLoading(false);
           window.AndroidPrintInterface.print(printableHtml);
           return;
@@ -14422,69 +14421,6 @@
         if (statusEl) {
           statusEl.classList.remove('hidden');
           statusEl.innerHTML = `<span style="color:#b91c1c;font-weight:700;">PDF બનાવવામાં ભૂલ આવી. ફરી પ્રયાસ કરો.</span>`;
-        }
-      } finally {
-        setCrPdfLoading(false);
-      }
-    };
-
-    window.shareSelectedCustomReportWhatsApp = async function() {
-      const statusEl = document.getElementById('cr-share-status');
-      if (statusEl) { statusEl.classList.add('hidden'); statusEl.innerHTML = ''; }
-      try {
-        setCrPdfLoading(true, 'WhatsApp માટે PDF તૈયાર થઈ રહી છે...');
-        const { blob, fileName, summaryText, title, jpegPages } = await buildSelectedReportPdfBlob();
-        if (!blob) throw new Error('PDF creation failed');
-
-        // Direct PDF file share on browsers that support Web Share Level 2
-        if (!isAndroidWebViewBridge()) {
-          const pdfFile = new File([blob], fileName, { type: 'application/pdf' });
-          if (navigator.canShare && navigator.canShare({ files: [pdfFile] }) && navigator.share) {
-            setCrPdfLoading(false);
-            try {
-              await navigator.share({
-                files: [pdfFile],
-                title,
-                text: summaryText
-              });
-              return;
-            } catch (shareErr) {
-              if (shareErr && shareErr.name === 'AbortError') return;
-            }
-          }
-        }
-
-        const waUrl = `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
-
-        // Android WebView (MainActivity.java): avoid broken blob: download; use native wa.me / share: / AndroidPrintInterface
-        if (isAndroidWebViewBridge()) {
-          const shareUrl = `share:${encodeURIComponent(summaryText)}`;
-          setCrPdfLoading(false);
-          if (statusEl) {
-            statusEl.classList.remove('hidden');
-            statusEl.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <button type="button" onclick="downloadSelectedCustomReportPdf()" style="background:#0f172a;color:#ffffff;border:none;padding:6px 10px;border-radius:6px;font-weight:800;font-size:10px;cursor:pointer;white-space:nowrap;">PDF સેવ / પ્રિન્ટ</button>
-              <a href="${waUrl}" style="background:#16a34a;color:#ffffff;padding:6px 10px;border-radius:6px;text-decoration:none;font-weight:800;font-size:10px;white-space:nowrap;">WhatsApp ખોલો →</a>
-              <a href="${shareUrl}" style="background:#1e3a8a;color:#ffffff;padding:6px 10px;border-radius:6px;text-decoration:none;font-weight:800;font-size:10px;white-space:nowrap;">શેર કરો</a>
-            </div>`;
-          }
-          window.location.href = waUrl;
-          return;
-        }
-
-        // Desktop/browser fallback: download PDF and provide direct WhatsApp link
-        triggerBlobDownload(blob, fileName);
-        if (statusEl) {
-          statusEl.classList.remove('hidden');
-          statusEl.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="color:#334155;font-weight:600;">PDF ડાઉનલોડ થઈ ગઈ છે — WhatsApp ખોલી PDF Attach કરો.</span>
-            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="background:#16a34a;color:#ffffff;padding:5px 10px;border-radius:6px;text-decoration:none;font-weight:800;font-size:10px;white-space:nowrap;">WhatsApp ખોલો →</a>
-          </div>`;
-        }
-      } catch (err) {
-        if (statusEl) {
-          statusEl.classList.remove('hidden');
-          statusEl.innerHTML = `<span style="color:#b91c1c;font-weight:700;">PDF શેર તૈયાર કરવામાં ભૂલ આવી.</span>`;
         }
       } finally {
         setCrPdfLoading(false);
@@ -14693,7 +14629,7 @@
         </div>
         <div style="min-width: 0;">
           <h3 style="font-weight: 800; font-size: 13.5px; color: #ffffff; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">રિપોર્ટ સેન્ટર (Reports)</h3>
-          <p style="font-size: 9px; color: rgba(255,255,255,0.82); margin: 2px 0 0 0;">PDF રિપોર્ટ અને WhatsApp શેર</p>
+          <p style="font-size: 9px; color: rgba(255,255,255,0.82); margin: 2px 0 0 0;">PDF રિપોર્ટ ડાઉનલોડ</p>
         </div>
       </div>
       <button type="button" class="modal-close" onclick="closeModal('modal-custom-reports')" style="font-size: 16px; padding: 5px 10px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.14); color: #ffffff; border-radius: 8px; cursor: pointer; flex-shrink: 0;" title="બંધ કરો">✕</button>
@@ -14794,12 +14730,12 @@
 
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid #e2e8f0;">
           <span style="font-size: 9.5px; font-weight: 800; color: #475569;">Report is generated by NextGen</span>
-          <span style="font-size: 9px; color: #64748b; font-weight: 600;">નીચેથી PDF ડાઉનલોડ અથવા WhatsApp શેર કરો</span>
+          <span style="font-size: 9px; color: #64748b; font-weight: 600;">નીચેથી PDF ડાઉનલોડ કરો</span>
         </div>
       </div>
     </div>
 
-    <!-- Bottom Sticky PDF Download & WhatsApp Share Bar -->
+    <!-- Bottom Sticky PDF Download Bar -->
     <div class="cr-action-bar">
       <div style="max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px;">
         <div style="display: flex; justify-content: flex-start; align-items: center;">
@@ -14809,10 +14745,6 @@
           <button type="button" id="btn-report-overall-summary" onclick="downloadSelectedCustomReportPdf()" class="cr-action-btn" style="background: #0f172a; color: #ffffff;">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
             PDF ડાઉનલોડ
-          </button>
-          <button type="button" id="btn-cr-share-wa" onclick="shareSelectedCustomReportWhatsApp()" class="cr-action-btn" style="background: #16a34a; color: #ffffff;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            WhatsApp શેર (PDF)
           </button>
         </div>
         <div id="cr-share-status" class="hidden" style="font-size: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 9px;"></div>
