@@ -960,6 +960,35 @@
     .payment-log-row:last-child {
       border-bottom: none;
     }
+    /* View-Only Admin: hide all add/plus/entry/edit/delete controls while keeping all viewing & reports */
+    body.view-only-admin .nav-btn-plus-container,
+    body.view-only-admin #btn-open-share-modal,
+    body.view-only-admin #btn-open-member-modal,
+    body.view-only-admin #btn-open-disburse-modal,
+    body.view-only-admin #btn-open-repay-modal,
+    body.view-only-admin #subtab-ledger-btn,
+    body.view-only-admin #ledger-form-wrapper,
+    body.view-only-admin #btn-add-share-field,
+    body.view-only-admin #btn-add-buy-share-field,
+    body.view-only-admin .view-only-hide,
+    body.view-only-admin .cr-bs-edit-btn,
+    body.view-only-admin button[onclick^="payPendingShare("],
+    body.view-only-admin button[onclick^="editCurrentShareValue("],
+    body.view-only-admin button[onclick^="manualSyncToGoogleSheet("],
+    body.view-only-admin button[onclick^="openChangePasswordModal("],
+    body.view-only-admin #users-directory-list button[onclick^="openEditMemberModal("],
+    body.view-only-admin #users-directory-list button[onclick^="toggleUserRole("],
+    body.view-only-admin #users-directory-list button[onclick^="editUserPasswordPrompt("],
+    body.view-only-admin #users-directory-list select.user-role-select,
+    body.view-only-admin #settings-logs-list button[onclick^="openEditLogModal("] {
+      display: none !important;
+    }
+    body.view-only-admin .cr-bs-cell {
+      cursor: default !important;
+    }
+    body.view-only-admin #bottom-nav {
+      grid-template-columns: repeat(4, 1fr);
+    }
   </style>
 </head>
 <body>
@@ -1059,7 +1088,7 @@
             <label class="form-label" style="font-weight: 700; color: #383644;" data-gu="એડમિન મોબાઈલ / યુઝરનેમ (Mobile / User) *" data-en="Admin Mobile / Username *">એડમિન મોબાઈલ / યુઝરનેમ (Mobile / User) *</label>
             <input type="text" id="input-admin-login-user" class="form-input" required placeholder="દા.ત. મોબાઈલ નંબર અથવા admin" data-gu-placeholder="દા.ત. મોબાઈલ નંબર અથવા admin" data-en-placeholder="e.g. Mobile number or admin" value="admin" style="font-size: 13.5px; font-weight: 600;">
             <p style="font-size: 8.5px; color: #64748b; margin: 3px 0 0 0;">
-              જે સભ્યને શીટમાં Admin રોલ આપેલ હોય તેમનો મોબાઈલ નંબર અથવા 'admin' નાખો
+              જે સભ્યને શીટમાં Admin અથવા viewonlyadmin રોલ આપેલ હોય તેમનો મોબાઈલ નંબર અથવા 'admin' નાખો
             </p>
           </div>
 
@@ -1165,20 +1194,14 @@
 
             <!-- Financial Stats: Big Square Middle + 2 Square Boxes Flowing + Horizontal Long Savings Card -->
             <!-- 1. Big Square Box Middle: Current Society Fund in Bank -->
-            <div onclick="openDashboardReportModal()" style="background: linear-gradient(145deg, #ffffff, #f8fafc); border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 24px 20px; text-align: left; margin-bottom: 12px; margin-top: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#2563eb'" onmouseout="this.style.borderColor='#e2e8f0'" title="મુખ્ય ડેશબોર્ડ રિપોર્ટ જુઓ અને ડાઉનલોડ કરો">
+            <div style="background: linear-gradient(145deg, #ffffff, #f8fafc); border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 24px 20px; text-align: left; margin-bottom: 12px; margin-top: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.06);">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; gap: 6px;">
                   <span style="display: inline-block; width: 8px; height: 8px; background-color: #059669; border-radius: 50%;"></span>
                   <span data-gu="બેંકમાં ચાલુ સોસાયટી ફંડ / CURRENT SOCIETY FUND IN BANK" data-en="Current Society Fund in Bank" style="font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">બેંકમાં ચાલુ સોસાયટી ફંડ / CURRENT SOCIETY FUND IN BANK</span>
                 </div>
-                <span style="font-size: 9px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
-                  📄 રિપોર્ટ ડાઉનલોડ
-                </span>
               </div>
               <div style="font-size: 38px; font-weight: 900; color: #1e293b; margin: 4px 0 2px 0; letter-spacing: -0.02em;" id="stat-cash">₹0</div>
-              <div style="font-size: 9.5px; color: #2563eb; font-weight: 700; margin-top: 6px; display: flex; align-items: center; gap: 4px;">
-                <span>રિપોર્ટ ડાઉનલોડ કરવા અહીં ક્લિક કરો (Click to Download PDF) →</span>
-              </div>
             </div>
 
             <!-- 1.5 Additional Box: MAIN TOTAL FUND OF SOCIETY (Loans + All 3 Bank Balances) -->
@@ -1812,13 +1835,14 @@
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px; gap: 6px; flex-wrap: wrap;">
             <span style="font-weight: 900; font-size: 12px; color: #383644;" id="active-loans-lbl">ચાલુ ધિરાણ લોન પત્રક (0)</span>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <button id="btn-loan-report-pdf" onclick="generateLoansCustomPdfReport()" style="display: inline-flex; align-items: center; gap: 4px; background: #2563eb; color: #ffffff; border: none; font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.backgroundColor='#1d4ed8'" onmouseout="this.style.backgroundColor='#2563eb'">
-                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                રિપોર્ટ (PDF)
+              <button id="btn-loan-report-pdf" type="button" onclick="generateLoansCustomPdfReport()" style="display: inline-flex; align-items: center; gap: 4px; background: #16a34a; color: #ffffff; border: none; font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.backgroundColor='#15803d'" onmouseout="this.style.backgroundColor='#16a34a'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .11 5.36.11 11.95c0 2.11.55 4.17 1.6 5.99L0 24l6.24-1.64a11.93 11.93 0 0 0 5.82 1.49h.01c6.59 0 11.95-5.36 11.95-11.95 0-3.19-1.24-6.19-3.5-8.42zM12.07 21.84h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.7.97.99-3.61-.24-.37a9.9 9.9 0 0 1-1.52-5.29c0-5.47 4.45-9.92 9.93-9.92 2.65 0 5.14 1.03 7.01 2.91a9.86 9.86 0 0 1 2.9 7.02c0 5.47-4.45 9.88-9.95 9.88zm5.45-7.43c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.49s1.07 2.89 1.22 3.09c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
+                WhatsApp PDF મોકલો
               </button>
               <span style="font-size: 9px; color: #047857; background-color: #ecfdf5; padding: 2px 8px; border-radius: 9999px; font-weight: bold; border: 1px solid #d1fae5;">વ્યાજ મુક્ત પણ મંજૂર કરી શકાય</span>
             </div>
           </div>
+          <div id="loan-pdf-share-status" class="hidden" style="font-size: 10.5px; text-align: center; padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin: 0 4px;"></div>
 
           <div id="active-loans-list" class="space-y-3">
             <!-- Active loan cards dynamically generated -->
@@ -1926,7 +1950,7 @@
                 <h4 class="card-title" style="margin: 0; font-size: 12px; color: #1e293b;">સોસાયટી યુઝર્સ & એડમિન રોલ પોર્ટલ (Users & Roles)</h4>
               </div>
               <p class="card-subtitle" style="margin: 2px 0 0 0; font-size: 9px; color: #64748b;">
-                દરેક સભ્ય માટે ગૂગલ શીટમાં રોલ (Admin/Member) અને વ્યક્તિગત પાસવર્ડ મેનેજ કરો.
+                દરેક સભ્ય માટે ગૂગલ શીટમાં રોલ (Admin / View-Only / Member) અને વ્યક્તિગત પાસવર્ડ મેનેજ કરો.
               </p>
             </div>
             <span style="font-size: 9px; background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 9999px; font-weight: 700; border: 1px solid #dbeafe;">
@@ -2930,6 +2954,7 @@
     };
 
     window.payPendingShare = function(shareId) {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       const sh = shares.find(s => s.id === shareId);
       if (!sh) return;
       const m = members.find(mem => mem.id === sh.memberId);
@@ -3110,6 +3135,7 @@
     }
 
     window.editCurrentShareValue = function() {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       const curVal = getCurrentShareValue();
       const curSav = getCurrentMonthlySavingsPerShare();
       const curLim = getCurrentLoanLimitPerShare();
@@ -3126,6 +3152,7 @@
 
     window.handleSaveShareValue = function(e) {
       if (e) e.preventDefault();
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       const inputVal = document.getElementById('input-edit-share-val');
       const inputSav = document.getElementById('input-edit-monthly-savings');
       const inputLim = document.getElementById('input-edit-loan-limit');
@@ -3294,6 +3321,26 @@
       }
     }
 
+    function normalizeUserRole(role) {
+      const r = String(role || 'member').trim().toLowerCase();
+      const compact = r.replace(/[\s_-]+/g, '');
+      if (compact === 'viewonlyadmin') return 'viewonlyadmin';
+      if (r === 'admin') return 'admin';
+      return 'member';
+    }
+
+    function isViewOnlyAdmin() {
+      return !!(currentAuthUser && normalizeUserRole(currentAuthUser.role) === 'viewonlyadmin');
+    }
+
+    function isFullAdmin() {
+      return !!(currentAuthUser && normalizeUserRole(currentAuthUser.role) === 'admin');
+    }
+
+    function blockViewOnlyAction() {
+      alert('આ એકાઉન્ટ View-Only Admin (ફક્ત જોવા માટે) છે — નવી એન્ટ્રી અથવા ફેરફારની મંજૂરી નથી.');
+    }
+
     function syncUsersWithMembers() {
       if (!Array.isArray(users)) users = [];
 
@@ -3345,10 +3392,11 @@
       // Filter out deleted members, while keeping system admin and all active member users
       users = users.filter(u => u.id === 'u-admin' || u.phone === 'admin' || members.some(m => m.id === u.memberId));
 
-      const adminCount = users.filter(u => (u.role || '').toLowerCase() === 'admin').length;
+      const adminCount = users.filter(u => normalizeUserRole(u.role) === 'admin').length;
+      const viewOnlyCount = users.filter(u => normalizeUserRole(u.role) === 'viewonlyadmin').length;
       const statEl = document.getElementById('cloud-sync-users-stat');
       if (statEl) {
-        statEl.textContent = `સક્રિય એકાઉન્ટ: ${users.length} (${members.length} સભ્યો, ${adminCount} Admin)`;
+        statEl.textContent = `સક્રિય એકાઉન્ટ: ${users.length} (${members.length} સભ્યો, ${adminCount} Admin${viewOnlyCount > 0 ? `, ${viewOnlyCount} View-Only` : ''})`;
       }
     }
 
@@ -3432,6 +3480,10 @@
     }
 
     function syncToGoogleSheetBg(force = false) {
+      if (isViewOnlyAdmin()) {
+        if (force) blockViewOnlyAction();
+        return;
+      }
       const url = getActiveSheetUrl();
       if (!url) {
         updateSyncStatusUI('idle', 'ગૂગલ શીટ URL કોડમાં આપેલ નથી (લોકલ મોડ)');
@@ -3578,6 +3630,7 @@
     }
 
     window.manualSyncToGoogleSheet = function() {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       const url = getActiveSheetUrl();
       if (!url) {
         alert('ગૂગલ શીટ Web App URL સેટ નથી!\nકૃપા કરીને website.html માં GOOGLE_SHEET_API_URL કોન્સ્ટન્ટમાં Apps Script URL પેસ્ટ કરો.');
@@ -3692,7 +3745,7 @@
             if (d.adminPassword && d.adminPassword.trim() !== '') {
               adminPassword = d.adminPassword.trim();
               localStorage.setItem(DB_KEYS.adminPass, adminPassword);
-              const adminUsr = users.find(u => u.id === 'u-admin' || u.phone === 'admin' || u.role === 'admin');
+              const adminUsr = users.find(u => u.id === 'u-admin' || u.phone === 'admin' || normalizeUserRole(u.role) === 'admin');
               if (adminUsr) adminUsr.password = adminPassword;
             }
             isSettingsSyncedFromDb = true;
@@ -3725,6 +3778,18 @@
 
             isInitialDataFetchedFromDb = true;
             saveToLocalStorage(true);
+            // If current user's role changed on Google Sheet, apply immediately
+            if (currentAuthUser && currentAuthUser.userId && currentAuthUser.userId !== 'u-admin' && currentAuthUser.phone !== 'admin') {
+              const latestUser = users.find(u => u.id === currentAuthUser.userId);
+              if (latestUser) {
+                const latestRole = normalizeUserRole(latestUser.role);
+                if (latestRole !== normalizeUserRole(currentAuthUser.role)) {
+                  currentAuthUser.role = latestRole;
+                  localStorage.setItem('bcs_auth_user', JSON.stringify(currentAuthUser));
+                  applyAuth();
+                }
+              }
+            }
             if (updated) {
               renderAllViews();
             }
@@ -3743,6 +3808,7 @@
     };
 
     window.openChangePasswordModal = function() {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       const oldInp = document.getElementById('input-old-admin-pass');
       const newInp = document.getElementById('input-new-admin-pass');
       const confInp = document.getElementById('input-conf-admin-pass');
@@ -3756,13 +3822,14 @@
 
     window.handleChangeAdminPassword = function(e) {
       if (e && e.preventDefault) e.preventDefault();
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       const oldPass = (document.getElementById('input-old-admin-pass')?.value || '').trim();
       const newPass = (document.getElementById('input-new-admin-pass')?.value || '').trim();
       const confPass = (document.getElementById('input-conf-admin-pass')?.value || '').trim();
       const errEl = document.getElementById('change-pass-error');
 
       syncUsersWithMembers();
-      const adminUser = users.find(u => u.role === 'admin');
+      const adminUser = users.find(u => normalizeUserRole(u.role) === 'admin');
       const curExpected = (adminUser && adminUser.password) ? adminUser.password : adminPassword;
 
       if (oldPass !== curExpected && oldPass !== 'admin@123') {
@@ -3794,7 +3861,7 @@
         targetUser = users.find(u => u.id === currentAuthUser.id);
       }
       if (!targetUser) {
-        targetUser = users.find(u => u.id === 'u-admin' || u.phone === 'admin') || users.find(u => u.role === 'admin');
+        targetUser = users.find(u => u.id === 'u-admin' || u.phone === 'admin') || users.find(u => normalizeUserRole(u.role) === 'admin');
       }
 
       if (targetUser) {
@@ -4047,11 +4114,11 @@
         return;
       }
 
-      // Check role: must be Admin in the sheet
-      const userRole = (foundUser.role || 'member').toLowerCase();
-      if (userRole !== 'admin') {
+      // Check role: allow Admin or View-Only Admin in the sheet
+      const userRole = normalizeUserRole(foundUser.role);
+      if (userRole !== 'admin' && userRole !== 'viewonlyadmin') {
         if (adminErr) {
-          adminErr.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>આ એકાઉન્ટ (<b>${foundUser.name}</b>) પાસે એડમિન પરવાનગી નથી! ફક્ત શીટમાં એડમિન રોલ ધરાવતા સભ્યો જ લૉગિન કરી શકે છે.</span>`;
+          adminErr.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>આ એકાઉન્ટ (<b>${foundUser.name}</b>) પાસે એડમિન પરવાનગી નથી! ફક્ત શીટમાં Admin અથવા viewonlyadmin રોલ ધરાવતા સભ્યો જ લૉગિન કરી શકે છે.</span>`;
           adminErr.classList.remove('hidden');
         }
         return;
@@ -4083,7 +4150,7 @@
       saveToLocalStorage(true);
 
       currentAuthUser = {
-        role: 'admin',
+        role: userRole,
         userId: foundUser.id,
         memberId: foundUser.memberId || '',
         memberName: foundUser.name || 'Admin',
@@ -4106,11 +4173,13 @@
       const nameEl = document.getElementById('admin-welcome-name');
       const phoneEl = document.getElementById('admin-welcome-phone');
       if (!banner) return;
-      if (nameEl) nameEl.textContent = `${name} (Admin)`;
+      const viewOnly = isViewOnlyAdmin();
+      if (nameEl) nameEl.textContent = viewOnly ? `${name} (View-Only Admin)` : `${name} (Admin)`;
       if (phoneEl) {
+        const sessionLbl = viewOnly ? 'ફક્ત જોવા માટે (Read Only)' : 'સક્રિય એડમિન સેશન';
         phoneEl.textContent = (phone && phone !== 'admin')
-          ? `મોબાઈલ: ${phone} • સક્રિય એડમિન સેશન`
-          : `સક્રિય એડમિન સેશન`;
+          ? `મોબાઈલ: ${phone} • ${sessionLbl}`
+          : sessionLbl;
       }
       banner.style.display = 'flex';
       banner.style.opacity = '1';
@@ -4185,22 +4254,31 @@
         }
       } else {
         if (profileCard) {
+          const viewOnly = isViewOnlyAdmin();
           profileCard.style.display = 'block';
           if (nameEl) nameEl.textContent = currentAuthUser ? currentAuthUser.memberName : 'Administrator';
           if (phoneEl) {
             phoneEl.textContent = currentAuthUser && currentAuthUser.phone && currentAuthUser.phone !== 'admin'
               ? (isGuj ? `મોબાઈલ: ${currentAuthUser.phone}` : `Mobile: ${currentAuthUser.phone}`)
-              : (isGuj ? 'સત્તાવાર એડમિન' : 'Official Admin');
+              : (viewOnly ? (isGuj ? 'વ્યૂ-ઓન્લી એડમિન' : 'View-Only Admin') : (isGuj ? 'સત્તાવાર એડમિન' : 'Official Admin'));
           }
-          if (nomEl) nomEl.textContent = isGuj ? 'પરવાનગી: પૂર્ણ એડમિન એક્સેસ' : 'Access: Full Admin Rights';
-          if (roleLbl) roleLbl.textContent = isGuj ? `એડમિન: ${currentAuthUser ? currentAuthUser.memberName : 'Admin'}` : `Admin: ${currentAuthUser ? currentAuthUser.memberName : 'Admin'}`;
+          if (nomEl) nomEl.textContent = viewOnly
+            ? (isGuj ? 'પરવાનગી: ફક્ત જોવા અને રિપોર્ટ' : 'Access: View & Reports Only')
+            : (isGuj ? 'પરવાનગી: પૂર્ણ એડમિન એક્સેસ' : 'Access: Full Admin Rights');
+          if (roleLbl) roleLbl.textContent = viewOnly
+            ? (isGuj ? `વ્યૂ-ઓન્લી: ${currentAuthUser ? currentAuthUser.memberName : 'Admin'}` : `View-Only: ${currentAuthUser ? currentAuthUser.memberName : 'Admin'}`)
+            : (isGuj ? `એડમિન: ${currentAuthUser ? currentAuthUser.memberName : 'Admin'}` : `Admin: ${currentAuthUser ? currentAuthUser.memberName : 'Admin'}`);
           if (avatarIcon) avatarIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 0-5 5v2a5 5 0 0 0 10 0V7a5 5 0 0 0-5-5z"/><path d="M19 21v-2a6 6 0 0 0-12 0v2"/></svg>`;
-          if (cardTag) cardTag.textContent = isGuj ? 'લૉગિન એડમિન' : 'LOGGED IN ADMIN';
+          if (cardTag) cardTag.textContent = viewOnly
+            ? (isGuj ? 'VIEW-ONLY ADMIN' : 'VIEW-ONLY ADMIN')
+            : (isGuj ? 'લૉગિન એડમિન' : 'LOGGED IN ADMIN');
           if (statusBadge) {
-            statusBadge.textContent = isGuj ? 'અધિકૃત એડમિન ✓' : 'Authorized Admin ✓';
-            statusBadge.style.background = '#eff6ff';
-            statusBadge.style.color = '#1d4ed8';
-            statusBadge.style.borderColor = '#bfdbfe';
+            statusBadge.textContent = viewOnly
+              ? (isGuj ? 'ફક્ત જોવા માટે' : 'Read Only')
+              : (isGuj ? 'અધિકૃત એડમિન ✓' : 'Authorized Admin ✓');
+            statusBadge.style.background = viewOnly ? '#fffbeb' : '#eff6ff';
+            statusBadge.style.color = viewOnly ? '#b45309' : '#1d4ed8';
+            statusBadge.style.borderColor = viewOnly ? '#fde68a' : '#bfdbfe';
           }
         }
 
@@ -4285,6 +4363,7 @@
       if (appShell) appShell.classList.remove('hidden');
 
       if (currentAuthUser.role === 'member') {
+        document.body.classList.remove('view-only-admin');
         // Hide sensitive society totals and all other admin sections (Members, Books, Settings, unified +)
         if (trustBadge) trustBadge.classList.add('hidden');
 
@@ -4360,26 +4439,30 @@
         if (adminWelcomeBanner) adminWelcomeBanner.style.display = 'none';
         setTab('dashboard');
       } else {
-        // Admin mode - full access
+        // Admin or View-Only Admin mode
+        const viewOnly = isViewOnlyAdmin();
+        document.body.classList.toggle('view-only-admin', viewOnly);
+
         if (trustBadge) trustBadge.classList.remove('hidden');
         if (memHeaderBadge) memHeaderBadge.classList.add('hidden');
-        if (plusBtnContainer) plusBtnContainer.style.display = '';
+        if (plusBtnContainer) plusBtnContainer.style.display = viewOnly ? 'none' : '';
         if (navMembers) navMembers.style.display = '';
         if (navLedger) navLedger.style.display = '';
         if (navBackup) navBackup.style.display = '';
         if (adminDashContent) adminDashContent.classList.remove('hidden');
         if (memDashContent) memDashContent.classList.add('hidden');
-        if (openShareBtn) openShareBtn.style.display = '';
-        if (openMemberBtn) openMemberBtn.style.display = '';
+        if (openShareBtn) openShareBtn.style.display = viewOnly ? 'none' : '';
+        if (openMemberBtn) openMemberBtn.style.display = viewOnly ? 'none' : '';
 
         // Prepare welcome text elements for login toast
-        if (adminWelcomeName) adminWelcomeName.textContent = `${currentAuthUser.memberName} (Admin)`;
+        if (adminWelcomeName) adminWelcomeName.textContent = viewOnly ? `${currentAuthUser.memberName} (View-Only Admin)` : `${currentAuthUser.memberName} (Admin)`;
         if (adminWelcomePhone) {
+          const sessionLbl = viewOnly ? 'ફક્ત જોવા માટે (Read Only)' : 'સક્રિય એડમિન સેશન';
           adminWelcomePhone.textContent = currentAuthUser.phone && currentAuthUser.phone !== 'admin'
-            ? `મોબાઈલ: ${currentAuthUser.phone} • સક્રિય એડમિન સેશન`
-            : `સક્રિય એડમિન સેશન`;
+            ? `મોબાઈલ: ${currentAuthUser.phone} • ${sessionLbl}`
+            : sessionLbl;
         }
-        if (settingsAdminName) settingsAdminName.textContent = currentAuthUser.memberName;
+        if (settingsAdminName) settingsAdminName.textContent = viewOnly ? `${currentAuthUser.memberName} (View-Only)` : currentAuthUser.memberName;
         if (settingsAdminPhone) settingsAdminPhone.textContent = currentAuthUser.phone || 'admin';
       }
 
@@ -5122,6 +5205,23 @@
 
     // Modal helpers
     function openModal(id) {
+      if (isViewOnlyAdmin()) {
+        const blockedModals = [
+          'modal-unified-transaction',
+          'modal-add-member',
+          'modal-add-share',
+          'modal-disburse',
+          'modal-repay',
+          'modal-edit-share-val',
+          'modal-edit-member-full',
+          'modal-edit-log-entry',
+          'modal-change-password'
+        ];
+        if (blockedModals.includes(id)) {
+          blockViewOnlyAction();
+          return;
+        }
+      }
       const modal = document.getElementById(id);
       if (modal) modal.classList.remove('hidden');
       
@@ -6520,7 +6620,7 @@
             </div>
 
             <!-- Action controls: Bank Select, Tick & Save full ₹600/remaining, and Custom ₹50+ savings -->
-            <div style="display: flex; align-items: flex-end; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+            <div class="view-only-hide" style="display: flex; align-items: flex-end; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
               <!-- Bank Selector -->
               <div style="display: flex; flex-direction: column; gap: 2px; flex: 1.2; min-width: 95px;">
                 <label style="font-size: 8px; font-weight: bold; color: #475569;">જમા બેંક:</label>
@@ -6556,6 +6656,7 @@
     }
 
     window.saveYearlySavings = function(memberId, amount) {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       if (amount <= 0) return;
       const selectedYear = document.getElementById('yearly-savings-year-select').value;
       const m = members.find(mem => mem.id === memberId);
@@ -6606,6 +6707,7 @@
     };
 
     window.saveCustomYearlySavings = function(memberId) {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       const selectedYear = document.getElementById('yearly-savings-year-select').value;
       const valInput = document.getElementById('custom-sav-' + memberId);
       const amount = parseFloat(valInput.value) || 0;
@@ -7852,7 +7954,7 @@
     };
 
     window.deleteTransaction = function(txId) {
-      if (!currentAuthUser || currentAuthUser.role !== 'admin') {
+      if (!currentAuthUser || normalizeUserRole(currentAuthUser.role) !== 'admin') {
         alert('ફક્ત એડમિન જ ટ્રાન્ઝેક્શન ડિલીટ કરી શકે છે!');
         return;
       }
@@ -8073,7 +8175,7 @@
         if (disburseBtn) disburseBtn.style.display = 'none';
       } else {
         const disburseBtn = document.getElementById('btn-open-disburse-modal');
-        if (disburseBtn) disburseBtn.style.display = '';
+        if (disburseBtn) disburseBtn.style.display = isViewOnlyAdmin() ? 'none' : '';
       }
 
       const filterPreset = document.getElementById('loans-filter-preset')?.value || 'all';
@@ -8425,334 +8527,514 @@
       }
     }
 
-    window.generateLoansCustomPdfReport = function() {
+    let _loanReadyPdfCache = null;
+
+    window.generateLoansCustomPdfReport = async function() {
+      const statusEl = document.getElementById('loan-pdf-share-status');
+      const loanBtn = document.getElementById('btn-loan-report-pdf');
+      if (statusEl) { statusEl.classList.add('hidden'); statusEl.innerHTML = ''; }
+
       const filterPreset = document.getElementById('loans-filter-preset') ? document.getElementById('loans-filter-preset').value : 'all';
       const customMonthVal = document.getElementById('loans-filter-custom-month') ? document.getElementById('loans-filter-custom-month').value : '';
       const selectedDateRange = getLoansSelectedDateRange(filterPreset, customMonthVal);
-      const allActiveForPdf = loans.filter(l => l.status === 'active' && (Number(l.currentBalance) || 0) > 0);
+      const cacheKey = `${filterPreset}|${customMonthVal}|${loansEmiFilter}|${selectedDateRange.start || ''}|${selectedDateRange.end || ''}`;
 
-      const periodFilteredPdfL = allActiveForPdf.filter(l => {
-        if (!l.disburseDate) return true;
-        const normDisburse = normalizeDateStr(l.disburseDate);
-        const dateParts = normDisburse.split('-');
-        if (dateParts.length < 2) return true;
+      try {
+        // Fast path: if this exact PDF was already prepared and Web Share required a fresh tap, send immediately
+        if (_loanReadyPdfCache && _loanReadyPdfCache.key === cacheKey && (Date.now() - _loanReadyPdfCache.ts) < 60000) {
+          const cachedFile = new File([_loanReadyPdfCache.blob], _loanReadyPdfCache.fileName, { type: 'application/pdf' });
+          _loanReadyPdfCache = null;
+          if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [cachedFile] }))) {
+            await navigator.share({ files: [cachedFile] });
+            return;
+          }
+        }
+        _loanReadyPdfCache = null;
 
-        const loanYear = parseInt(dateParts[0]);
-        const loanMonth = parseInt(dateParts[1]);
+        if (loanBtn) loanBtn.disabled = true;
+        setCrPdfLoading(true, 'WhatsApp માટે લોન પત્રક PDF તૈયાર થઈ રહી છે...');
+        await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 40)));
+        if (document.fonts && document.fonts.ready) {
+          try { await document.fonts.ready; } catch (e) {}
+        }
+
+        const allActiveForPdf = loans.filter(l => l.status === 'active' && (Number(l.currentBalance) || 0) > 0);
+
+        const periodFilteredPdfL = allActiveForPdf.filter(l => {
+          if (!l.disburseDate) return true;
+          const normDisburse = normalizeDateStr(l.disburseDate);
+          const dateParts = normDisburse.split('-');
+          if (dateParts.length < 2) return true;
+
+          const loanYear = parseInt(dateParts[0]);
+          const loanMonth = parseInt(dateParts[1]);
+
+          const today = new Date();
+          const currentYearNum = today.getFullYear();
+          const currentMonthNum = today.getMonth() + 1;
+
+          if (filterPreset === 'all' || filterPreset === 'current_month') {
+            return true;
+          } else if (filterPreset === 'last_month') {
+            let lastMonthNum = currentMonthNum - 1;
+            let targetYear = currentYearNum;
+            if (lastMonthNum === 0) {
+              lastMonthNum = 12;
+              targetYear = currentYearNum - 1;
+            }
+            return loanYear === targetYear && loanMonth === lastMonthNum;
+          } else if (filterPreset === 'current_year') {
+            return loanYear === currentYearNum;
+          } else if (filterPreset === 'last_year') {
+            return loanYear === currentYearNum - 1;
+          } else if (filterPreset === 'next_month') {
+            let nextMonthNum = currentMonthNum + 1;
+            let targetYear = currentYearNum;
+            if (nextMonthNum === 13) {
+              nextMonthNum = 1;
+              targetYear = currentYearNum + 1;
+            }
+            const loanMonthCode = `${loanYear}-${String(loanMonth).padStart(2, '0')}`;
+            const targetMonthCode = `${targetYear}-${String(nextMonthNum).padStart(2, '0')}`;
+            return loanMonthCode <= targetMonthCode;
+          } else if (filterPreset === 'custom') {
+            if (!customMonthVal) return true;
+            const customParts = customMonthVal.split('-');
+            if (customParts.length >= 2) {
+              const customYear = parseInt(customParts[0]);
+              const customMonth = parseInt(customParts[1]);
+              const loanMonthCode = `${loanYear}-${String(loanMonth).padStart(2, '0')}`;
+              const targetMonthCode = `${customYear}-${String(customMonth).padStart(2, '0')}`;
+              return loanMonthCode <= targetMonthCode;
+            }
+          } else if (filterPreset === 'custom_dates') {
+            return !selectedDateRange.end || normDisburse <= selectedDateRange.end;
+          }
+          return true;
+        });
+
+        const activeL = periodFilteredPdfL.filter(l => {
+          if (loansEmiFilter === 'all') return true;
+          const isPaid = hasLoanEmiPaidInDateRange(l, selectedDateRange.start, selectedDateRange.end, allActiveForPdf);
+          return loansEmiFilter === 'paid' ? isPaid : !isPaid;
+        });
 
         const today = new Date();
-        const currentYearNum = today.getFullYear();
-        const currentMonthNum = today.getMonth() + 1;
+        const todayFormatted = today.toLocaleDateString('gu-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const emiSuffix = loansEmiFilter === 'pending' ? ' - બાકી EMI' : (loansEmiFilter === 'paid' ? ' - જમા EMI' : '');
 
-        if (filterPreset === 'all' || filterPreset === 'current_month') {
-          return true;
-        } else if (filterPreset === 'last_month') {
-          let lastMonthNum = currentMonthNum - 1;
-          let targetYear = currentYearNum;
-          if (lastMonthNum === 0) {
-            lastMonthNum = 12;
-            targetYear = currentYearNum - 1;
+        let grandShares = 0;
+        let grandLoan = 0;
+        let grandChaluInt = 0;
+        let grandNextInt = 0;
+        let grandPaidInt = 0;
+        let grandPaid = 0;
+        let grandBalance = 0;
+
+        const pdfRows = activeL.map((l, idx) => {
+          const m = members.find(mem => mem.id === l.memberId);
+          const mShares = shares.filter(s => s.memberId === l.memberId && s.status === 'active');
+          const intSched = calculateLoanInterestSchedule(l, m ? m.name : '');
+          const chaluInt = toRoundRupees(intSched.thisMonthInterestPaid || (intSched.isThisMonthEmiPaid ? intSched.monthlyInterest : 0) || intSched.monthlyInterest);
+          const nextInt = toRoundRupees(intSched.nextMonthInterest || 0);
+          const paidInt = toRoundRupees(intSched.totalInterestPaid || l.totalInterestPaid || 0);
+          const loanPrinVal = toRoundRupees(l.principalAmount);
+          const curBalVal = toRoundRupees(intSched.currentBalance);
+          const totalPaid = Math.max(0, loanPrinVal - curBalVal);
+
+          grandShares += mShares.length;
+          grandLoan += loanPrinVal;
+          grandChaluInt += chaluInt;
+          grandNextInt += nextInt;
+          grandPaidInt += paidInt;
+          grandPaid += totalPaid;
+          grandBalance += curBalVal;
+
+          return {
+            name: `${idx + 1}. ${m ? m.name : 'Unknown'}`,
+            purpose: l.purpose ? String(l.purpose).trim() : '',
+            cells: [
+              `${idx + 1}. ${m ? m.name : 'Unknown'}`,
+              String(mShares.length),
+              `₹${loanPrinVal.toLocaleString('en-IN')}`,
+              `₹${chaluInt.toLocaleString('en-IN')}`,
+              `₹${nextInt.toLocaleString('en-IN')}`,
+              `₹${paidInt.toLocaleString('en-IN')}`,
+              `₹${totalPaid.toLocaleString('en-IN')}`,
+              `₹${curBalVal.toLocaleString('en-IN')}`
+            ]
+          };
+        });
+
+        // High-resolution A4 Portrait Canvas-to-JPEG-to-PDF renderer (preserves native Gujarati shaping)
+        const fontStack = "'Noto Sans Gujarati', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif";
+        const W = 1240;
+        const H = 1754;
+        const PAD = 40;
+        const INNER_W = W - PAD * 2;
+        const headerH = 128;
+        const contHeaderH = 54;
+        const kpiH = 74;
+        const theadH = 44;
+        const tfootH = 46;
+        const sigH = 88;
+        const footerH = 48;
+
+        const tableCols = [
+          { label: 'સભ્યનું નામ', width: 0.25, align: 'left' },
+          { label: 'શેર', width: 0.06, align: 'center' },
+          { label: 'લોન (₹)', width: 0.11, align: 'right' },
+          { label: 'ચાલુ માસ વ્યાજ', width: 0.12, align: 'right' },
+          { label: 'આવતા માસ વ્યાજ', width: 0.12, align: 'right' },
+          { label: 'ભરેલ વ્યાજ', width: 0.11, align: 'right' },
+          { label: 'જમા (₹)', width: 0.11, align: 'right' },
+          { label: 'બાકી મુદ્દલ', width: 0.12, align: 'right' }
+        ];
+
+        const kpis = [
+          { lbl: 'કુલ લોન સભ્યો', val: `${activeL.length}` },
+          { lbl: 'કુલ લોન', val: `₹${grandLoan.toLocaleString('en-IN')}` },
+          { lbl: 'કુલ જમા', val: `₹${grandPaid.toLocaleString('en-IN')}` },
+          { lbl: 'કુલ બાકી મુદ્દલ', val: `₹${grandBalance.toLocaleString('en-IN')}` }
+        ];
+
+        const tableTotals = [
+          'કુલ સરવાળો',
+          String(grandShares),
+          `₹${grandLoan.toLocaleString('en-IN')}`,
+          `₹${grandChaluInt.toLocaleString('en-IN')}`,
+          `₹${grandNextInt.toLocaleString('en-IN')}`,
+          `₹${grandPaidInt.toLocaleString('en-IN')}`,
+          `₹${grandPaid.toLocaleString('en-IN')}`,
+          `₹${grandBalance.toLocaleString('en-IN')}`
+        ];
+
+        const getRowHeight = (r) => r.purpose ? 48 : 36;
+        const bodyMaxLastP1 = H - PAD - headerH - kpiH - theadH - tfootH - sigH - footerH - PAD;
+        const bodyMaxFullP1 = H - PAD - headerH - kpiH - theadH - footerH - PAD;
+        const bodyMaxLastPN = H - PAD - contHeaderH - theadH - tfootH - sigH - footerH - PAD;
+        const bodyMaxFullPN = H - PAD - contHeaderH - theadH - footerH - PAD;
+
+        const pageSlices = [];
+        if (pdfRows.length === 0) {
+          pageSlices.push([]);
+        } else {
+          const totalHAll = pdfRows.reduce((s, r) => s + getRowHeight(r), 0);
+          if (totalHAll <= bodyMaxLastP1) {
+            pageSlices.push(pdfRows);
+          } else {
+            let idx = 0;
+            let pageIdx = 0;
+            while (idx < pdfRows.length) {
+              const maxFull = pageIdx === 0 ? bodyMaxFullP1 : bodyMaxFullPN;
+              const maxLast = pageIdx === 0 ? bodyMaxLastP1 : bodyMaxLastPN;
+              let remH = 0;
+              for (let k = idx; k < pdfRows.length; k++) remH += getRowHeight(pdfRows[k]);
+              if (remH <= maxLast) {
+                pageSlices.push(pdfRows.slice(idx));
+                idx = pdfRows.length;
+              } else {
+                const slice = [];
+                let usedH = 0;
+                while (idx < pdfRows.length) {
+                  const rh = getRowHeight(pdfRows[idx]);
+                  if (slice.length > 0 && usedH + rh > maxFull) break;
+                  slice.push(pdfRows[idx]);
+                  usedH += rh;
+                  idx++;
+                }
+                pageSlices.push(slice);
+                if (idx >= pdfRows.length && usedH > maxLast) {
+                  pageSlices.push([]);
+                }
+              }
+              pageIdx++;
+            }
           }
-          return loanYear === targetYear && loanMonth === lastMonthNum;
-        } else if (filterPreset === 'current_year') {
-          return loanYear === currentYearNum;
-        } else if (filterPreset === 'last_year') {
-          return loanYear === currentYearNum - 1;
-        } else if (filterPreset === 'next_month') {
-          let nextMonthNum = currentMonthNum + 1;
-          let targetYear = currentYearNum;
-          if (nextMonthNum === 13) {
-            nextMonthNum = 1;
-            targetYear = currentYearNum + 1;
-          }
-          const loanMonthCode = `${loanYear}-${String(loanMonth).padStart(2, '0')}`;
-          const targetMonthCode = `${targetYear}-${String(nextMonthNum).padStart(2, '0')}`;
-          return loanMonthCode <= targetMonthCode;
-        } else if (filterPreset === 'custom') {
-          if (!customMonthVal) return true;
-          const customParts = customMonthVal.split('-');
-          if (customParts.length >= 2) {
-            const customYear = parseInt(customParts[0]);
-            const customMonth = parseInt(customParts[1]);
-            const loanMonthCode = `${loanYear}-${String(loanMonth).padStart(2, '0')}`;
-            const targetMonthCode = `${customYear}-${String(customMonth).padStart(2, '0')}`;
-            return loanMonthCode <= targetMonthCode;
-          }
-        } else if (filterPreset === 'custom_dates') {
-          return !selectedDateRange.end || normDisburse <= selectedDateRange.end;
         }
-        return true;
-      });
 
-      const activeL = periodFilteredPdfL.filter(l => {
-        if (loansEmiFilter === 'all') return true;
-        const isPaid = hasLoanEmiPaidInDateRange(l, selectedDateRange.start, selectedDateRange.end, allActiveForPdf);
-        return loansEmiFilter === 'paid' ? isPaid : !isPaid;
-      });
+        const totalPages = pageSlices.length;
+        const jpegPages = [];
 
-      const today = new Date();
-      const todayFormatted = today.toLocaleDateString('gu-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+          const isFirst = pIdx === 0;
+          const isLast = pIdx === totalPages - 1;
+          const rowsForPage = pageSlices[pIdx];
 
-      let grandShares = 0;
-      let grandLoan = 0;
-      let grandChaluInt = 0;
-      let grandNextInt = 0;
-      let grandPaidInt = 0;
-      let grandPaid = 0;
-      let grandBalance = 0;
+          const canvas = document.createElement('canvas');
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
 
-      const rowsHtml = activeL.map(l => {
-        const m = members.find(mem => mem.id === l.memberId);
-        const mShares = shares.filter(s => s.memberId === l.memberId && s.status === 'active');
-        const intSched = calculateLoanInterestSchedule(l, m ? m.name : '');
-        const chaluInt = toRoundRupees(intSched.thisMonthInterestPaid || (intSched.isThisMonthEmiPaid ? intSched.monthlyInterest : 0) || intSched.monthlyInterest);
-        const nextInt = toRoundRupees(intSched.nextMonthInterest || 0);
-        const paidInt = toRoundRupees(intSched.totalInterestPaid || l.totalInterestPaid || 0);
-        const loanPrinVal = toRoundRupees(l.principalAmount);
-        const curBalVal = toRoundRupees(intSched.currentBalance);
-        const totalPaid = Math.max(0, loanPrinVal - curBalVal);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, H);
 
-        grandShares += mShares.length;
-        grandLoan += loanPrinVal;
-        grandChaluInt += chaluInt;
-        grandNextInt += nextInt;
-        grandPaidInt += paidInt;
-        grandPaid += totalPaid;
-        grandBalance += curBalVal;
+          let y = PAD;
 
-        return `
-          <tr style="border-bottom: 1px solid #e2e8f0; font-size: 11px;">
-            <td style="padding: 8px 10px; text-align: left; font-weight: 600; color: #383644;">
-              <div style="font-size: 11.5px; font-weight: 700; color: #383644;">${m ? m.name : 'Unknown'}</div>
-              ${l.purpose ? `<span style="font-size: 9px; color: #64748b; display: block; font-weight: normal; margin-top: 1px;">${l.purpose}</span>` : ''}
-            </td>
-            <td style="padding: 8px 8px; text-align: center; font-weight: 700; color: #2563eb; font-size: 11px;">
-              ${mShares.length}
-            </td>
-            <td style="padding: 8px 10px; text-align: right; font-weight: 600; color: #383644;">
-              ₹${loanPrinVal.toLocaleString('en-IN')}
-            </td>
-            <td style="padding: 8px 10px; text-align: right; font-weight: 700; color: #047857;">
-              ₹${chaluInt.toLocaleString('en-IN')}
-            </td>
-            <td style="padding: 8px 10px; text-align: right; font-weight: 700; color: #2563eb;">
-              ₹${nextInt.toLocaleString('en-IN')}
-            </td>
-            <td style="padding: 8px 10px; text-align: right; font-weight: 700; color: #7c2d12;">
-              ₹${paidInt.toLocaleString('en-IN')}
-            </td>
-            <td style="padding: 8px 10px; text-align: right; font-weight: 700; color: #059669;">
-              ₹${totalPaid.toLocaleString('en-IN')}
-            </td>
-            <td style="padding: 8px 10px; text-align: right; font-weight: 800; color: #dc2626;">
-              ₹${curBalVal.toLocaleString('en-IN')}
-            </td>
-          </tr>
-        `;
-      }).join('');
+          if (isFirst) {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(PAD, y, INNER_W, headerH);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(PAD, y, INNER_W, headerH);
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(PAD, y, INNER_W, 8);
 
-      const printWindow = window.open('', '_blank');
-      if (!printWindow) {
-        alert('કૃપા કરીને પોપ-અપ વિન્ડોને મંજૂરી આપો (Please allow popup window for PDF generation).');
-        return;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `900 32px ${fontStack}`;
+            ctx.fillText('બલાઢા ક્રેડિટ સોસાયટી', W / 2, y + 48);
+
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = `800 22px ${fontStack}`;
+            ctx.fillText(`ચાલુ ધિરાણ લોન પત્રક${emiSuffix}`, W / 2, y + 84);
+
+            ctx.fillStyle = '#475569';
+            ctx.font = `600 16px ${fontStack}`;
+            ctx.fillText(`તારીખ: ${todayFormatted}  |  સમયગાળો: ${selectedDateRange.label}`, W / 2, y + 112);
+            y += headerH;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(PAD, y, INNER_W, kpiH);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(PAD, y, INNER_W, kpiH);
+            const kw = INNER_W / kpis.length;
+            kpis.forEach((k, idx) => {
+              const kx = PAD + idx * kw;
+              if (idx > 0) {
+                ctx.beginPath();
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1.5;
+                ctx.moveTo(kx, y);
+                ctx.lineTo(kx, y + kpiH);
+                ctx.stroke();
+              }
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#64748b';
+              ctx.font = `700 14px ${fontStack}`;
+              ctx.fillText(k.lbl, kx + kw / 2, y + 26);
+              ctx.fillStyle = '#0f172a';
+              ctx.font = `900 22px ${fontStack}`;
+              ctx.fillText(k.val, kx + kw / 2, y + 56);
+            });
+            y += kpiH;
+          } else {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(PAD, y, INNER_W, contHeaderH);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(PAD, y, INNER_W, contHeaderH);
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(PAD, y, INNER_W, 5);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `800 18px ${fontStack}`;
+            ctx.textAlign = 'left';
+            ctx.fillText(`બલાઢા ક્રેડિટ સોસાયટી — ચાલુ ધિરાણ લોન પત્રક${emiSuffix}`, PAD + 14, y + 34);
+            ctx.fillStyle = '#475569';
+            ctx.font = `700 15px ${fontStack}`;
+            ctx.textAlign = 'right';
+            ctx.fillText(`પાનું ${pIdx + 1} / ${totalPages}`, PAD + INNER_W - 14, y + 34);
+            y += contHeaderH;
+          }
+
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(PAD, y, INNER_W, theadH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(PAD, y, INNER_W, theadH);
+
+          let cx = PAD;
+          const colOffsets = [];
+          tableCols.forEach(col => {
+            const cw = INNER_W * col.width;
+            colOffsets.push({ x: cx, w: cw, align: col.align });
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `800 14.5px ${fontStack}`;
+            ctx.textAlign = col.align;
+            const tx = col.align === 'left' ? cx + 10 : (col.align === 'right' ? cx + cw - 10 : cx + cw / 2);
+            ctx.fillText(col.label, tx, y + 28, cw - 16);
+            if (cx > PAD) {
+              ctx.beginPath();
+              ctx.strokeStyle = '#334155';
+              ctx.lineWidth = 1;
+              ctx.moveTo(cx, y);
+              ctx.lineTo(cx, y + theadH);
+              ctx.stroke();
+            }
+            cx += cw;
+          });
+          y += theadH;
+
+          const bodyStartY = y;
+          if (pdfRows.length === 0 && isFirst) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(PAD, y, INNER_W, 44);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(PAD, y, INNER_W, 44);
+            ctx.fillStyle = '#64748b';
+            ctx.font = `600 16px ${fontStack}`;
+            ctx.textAlign = 'center';
+            ctx.fillText('કોઈ સભ્યની લોન ચાલુ નથી.', W / 2, y + 28);
+            y += 44;
+          } else {
+            rowsForPage.forEach((rowObj, rIdx) => {
+              const rh = getRowHeight(rowObj);
+              ctx.fillStyle = rIdx % 2 === 1 ? '#f8fafc' : '#ffffff';
+              ctx.fillRect(PAD, y, INNER_W, rh);
+              rowObj.cells.forEach((val, cIdx) => {
+                const co = colOffsets[cIdx];
+                ctx.fillStyle = cIdx === 7 ? '#b91c1c' : (cIdx === 1 ? '#1d4ed8' : (cIdx === 3 || cIdx === 6 ? '#047857' : (cIdx === 4 ? '#2563eb' : (cIdx === 5 ? '#7c2d12' : '#0f172a'))));
+                ctx.font = `${cIdx === 0 || cIdx === 7 ? '700' : '600'} 14px ${fontStack}`;
+                ctx.textAlign = co.align;
+                const tx = co.align === 'left' ? co.x + 10 : (co.align === 'right' ? co.x + co.w - 10 : co.x + co.w / 2);
+                if (cIdx === 0 && rowObj.purpose) {
+                  ctx.fillText(String(val), tx, y + 20, co.w - 16);
+                  ctx.fillStyle = '#64748b';
+                  ctx.font = `500 11.5px ${fontStack}`;
+                  ctx.fillText(rowObj.purpose, tx, y + 38, co.w - 16);
+                } else {
+                  ctx.fillText(String(val), tx, y + rh / 2 + 5, co.w - 16);
+                }
+                ctx.beginPath();
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1;
+                ctx.moveTo(co.x, y);
+                ctx.lineTo(co.x, y + rh);
+                ctx.stroke();
+              });
+              ctx.strokeStyle = '#94a3b8';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(PAD, y + rh);
+              ctx.lineTo(PAD + INNER_W, y + rh);
+              ctx.stroke();
+              y += rh;
+            });
+          }
+
+          if (y > bodyStartY) {
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(PAD, bodyStartY);
+            ctx.lineTo(PAD, y);
+            ctx.moveTo(PAD + INNER_W, bodyStartY);
+            ctx.lineTo(PAD + INNER_W, y);
+            ctx.stroke();
+          }
+
+          if (isLast) {
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(PAD, y, INNER_W, tfootH);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(PAD, y, INNER_W, tfootH);
+            tableTotals.forEach((val, cIdx) => {
+              const co = colOffsets[cIdx];
+              ctx.fillStyle = cIdx === 7 ? '#b91c1c' : (cIdx === 1 ? '#1d4ed8' : (cIdx === 3 || cIdx === 6 ? '#047857' : (cIdx === 4 ? '#2563eb' : (cIdx === 5 ? '#7c2d12' : '#0f172a'))));
+              ctx.font = `900 14.5px ${fontStack}`;
+              ctx.textAlign = co.align;
+              const tx = co.align === 'left' ? co.x + 10 : (co.align === 'right' ? co.x + co.w - 10 : co.x + co.w / 2);
+              ctx.fillText(String(val), tx, y + 29, co.w - 16);
+            });
+
+            const sigY = H - PAD - footerH - 22;
+            const sigLabels = ['મંત્રીશ્રીની સહી', 'ખજાનચીની સહી', 'પ્રમુખશ્રીની સહી'];
+            const sigW = (INNER_W - 80) / 3;
+            sigLabels.forEach((lbl, idx) => {
+              const sx = PAD + idx * (sigW + 40);
+              ctx.beginPath();
+              ctx.strokeStyle = '#475569';
+              ctx.lineWidth = 1.5;
+              ctx.moveTo(sx, sigY - 24);
+              ctx.lineTo(sx + sigW, sigY - 24);
+              ctx.stroke();
+              ctx.fillStyle = '#334155';
+              ctx.font = `700 16px ${fontStack}`;
+              ctx.textAlign = 'center';
+              ctx.fillText(lbl, sx + sigW / 2, sigY);
+            });
+          }
+
+          const footY = H - PAD - 12;
+          ctx.beginPath();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.5;
+          ctx.moveTo(PAD, footY - 28);
+          ctx.lineTo(PAD + INNER_W, footY - 28);
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.font = `600 15px ${fontStack}`;
+          ctx.textAlign = 'left';
+          const leftFoot = totalPages > 1
+            ? `પ્રિન્ટ તારીખ: ${formatDisplayDateDDMMYYYY(getLocalTodayIso())}   |   પાનું ${pIdx + 1} / ${totalPages}`
+            : `પ્રિન્ટ તારીખ: ${formatDisplayDateDDMMYYYY(getLocalTodayIso())}`;
+          ctx.fillText(leftFoot, PAD, footY);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `800 16px ${fontStack}`;
+          ctx.textAlign = 'right';
+          ctx.fillText('Report is generated by NextGen', PAD + INNER_W, footY);
+
+          const jpegBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+          if (!jpegBlob) throw new Error('Loan report page render failed');
+          const bytes = new Uint8Array(await jpegBlob.arrayBuffer());
+          jpegPages.push({ width: W, height: H, bytes });
+        }
+
+        const pdfBlob = buildPdfBlobFromJpegPages(jpegPages);
+        const safeFileName = `Chalu_Dhiran_Loan_Patrak_${getLocalTodayIso()}.pdf`;
+
+        // 1) Native Android WebView bridge: forwards the actual PDF file directly to WhatsApp
+        const shareBridge = getAndroidPdfShareBridge();
+        if (shareBridge) {
+          const buf = await pdfBlob.arrayBuffer();
+          const base64Pdf = uint8ToBase64(new Uint8Array(buf));
+          setCrPdfLoading(false);
+          shareBridge.sharePdf(base64Pdf, safeFileName);
+          return;
+        }
+
+        // 2) Mobile browsers with Web Share API Level 2: sends ONLY the PDF file (no text)
+        if (typeof File !== 'undefined' && navigator.share) {
+          const pdfFile = new File([pdfBlob], safeFileName, { type: 'application/pdf' });
+          if (!navigator.canShare || navigator.canShare({ files: [pdfFile] })) {
+            setCrPdfLoading(false);
+            try {
+              await navigator.share({ files: [pdfFile] });
+              return;
+            } catch (shareErr) {
+              if (shareErr && shareErr.name === 'AbortError') return;
+              if (shareErr && shareErr.name === 'NotAllowedError') {
+                _loanReadyPdfCache = { key: cacheKey, blob: pdfBlob, fileName: safeFileName, ts: Date.now() };
+                if (statusEl) {
+                  statusEl.classList.remove('hidden');
+                  statusEl.innerHTML = `<span style="color:#166534;font-weight:700;">PDF તૈયાર છે — WhatsApp પર મોકલવા ફરી બટન દબાવો.</span>`;
+                }
+                return;
+              }
+              throw shareErr;
+            }
+          }
+        }
+
+        // 3) Environment does not support direct binary PDF sharing (never send plain text or print)
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerHTML = `<span style="color:#475569;font-weight:700;">આ ડિવાઇસ / APK માં સીધી PDF શેર કરવા sharePdf bridge જરૂરી છે.</span>`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerHTML = `<span style="color:#b91c1c;font-weight:700;">PDF મોકલવામાં ભૂલ આવી. ફરી પ્રયાસ કરો.</span>`;
+        }
+      } finally {
+        setCrPdfLoading(false);
+        if (loanBtn) loanBtn.disabled = false;
       }
-
-      printWindow.document.write(`
-        <!DOCTYPE html>
-        <html lang="gu">
-        <head>
-          <meta charset="UTF-8">
-          <title>બલાઢા ક્રેડિટ સોસાયટી - લોન રિપોર્ટ</title>
-          <style>
-            @page {
-              size: A4 portrait;
-              margin: 10mm 12mm;
-            }
-            * {
-              box-sizing: border-box;
-            }
-            body {
-              font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Gujarati', sans-serif;
-              color: #383644;
-              background: #ffffff;
-              padding: 20px 24px;
-              margin: 0 auto;
-              max-width: 980px;
-            }
-            .header-box {
-              text-align: center;
-              border-bottom: 2.5px solid #383644;
-              padding-bottom: 12px;
-              margin-bottom: 18px;
-            }
-            .society-title {
-              font-size: 22px;
-              font-weight: 900;
-              color: #383644;
-              margin: 0 0 4px 0;
-              letter-spacing: 0.5px;
-            }
-            .report-title {
-              font-size: 14px;
-              font-weight: 700;
-              color: #2563eb;
-              margin-bottom: 4px;
-            }
-            .report-date {
-              font-size: 11.5px;
-              color: #475569;
-              font-weight: 500;
-            }
-            .table-container {
-              width: 100%;
-              overflow: hidden;
-              border-radius: 8px;
-              border: 1px solid #cbd5e1;
-              margin-top: 10px;
-            }
-            table {
-              width: 100%;
-              border-collapse: collapse;
-            }
-            th {
-              background-color: #f1f5f9;
-              color: #383644;
-              font-size: 10.5px;
-              font-weight: 800;
-              padding: 9px 8px;
-              border-bottom: 1.5px solid #cbd5e1;
-              border-right: 1px solid #e2e8f0;
-              text-align: center;
-            }
-            th:last-child {
-              border-right: none;
-            }
-            td {
-              border-bottom: 1px solid #e2e8f0;
-              border-right: 1px solid #f1f5f9;
-              font-size: 11px;
-            }
-            td:last-child {
-              border-right: none;
-            }
-            tbody tr:nth-child(even) {
-              background-color: #fcfcfd;
-            }
-            tfoot tr {
-              background-color: #f8fafc;
-              border-top: 2px solid #383644;
-            }
-            tfoot td {
-              border-top: 2px solid #383644;
-              border-right: 1px solid #e2e8f0;
-              padding: 10px 8px;
-              font-weight: 800;
-            }
-            tfoot td:last-child {
-              border-right: none;
-            }
-            .footer-line {
-              margin-top: 24px;
-              display: flex;
-              justify-content: flex-end;
-              align-items: center;
-              border-top: 1px solid #cbd5e1;
-              padding-top: 12px;
-              font-size: 11px;
-              color: #475569;
-              font-style: italic;
-              font-weight: 600;
-            }
-            .no-print-bar {
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              margin-bottom: 18px;
-              padding: 10px 16px;
-              background: #f8fafc;
-              border: 1px solid #e2e8f0;
-              border-radius: 8px;
-            }
-            .print-btn {
-              background: #2563eb;
-              color: #ffffff;
-              border: none;
-              padding: 7px 16px;
-              border-radius: 6px;
-              font-weight: 700;
-              font-size: 12px;
-              cursor: pointer;
-            }
-            @media print {
-              .no-print-bar {
-                display: none !important;
-              }
-              body {
-                padding: 10px 16px !important;
-                max-width: 100% !important;
-              }
-            }
-          </style>
-        </head>
-        <body>
-          <div class="no-print-bar">
-            <span style="font-size: 12.5px; font-weight: 600; color: #334155;">બલાઢા ક્રેડિટ સોસાયટી - લોન રિપોર્ટ</span>
-            <button class="print-btn" onclick="window.print()">સેવ / પ્રિન્ટ PDF (Print PDF)</button>
-          </div>
-
-          <div class="header-box">
-            <div class="society-title">બલાઢા ક્રેડિટ સોસાયટી</div>
-            <div class="report-title">ચાલુ ધિરાણ લોન પત્રક (Active Loans Report)${loansEmiFilter === 'pending' ? ' - બાકી EMI' : (loansEmiFilter === 'paid' ? ' - જમા EMI' : '')}</div>
-            <div class="report-date">તારીખ: ${todayFormatted} &nbsp;|&nbsp; સમયગાળો: ${selectedDateRange.label}</div>
-          </div>
-
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th style="text-align: left; width: 25%;">સભ્યનું નામ</th>
-                  <th style="width: 7%;">શેર</th>
-                  <th style="text-align: right; width: 12%;">લોન (₹)</th>
-                  <th style="text-align: right; width: 11%;">ચાલુ માસ વ્યાજ</th>
-                  <th style="text-align: right; width: 11%;">આવતા માસ વ્યાજ</th>
-                  <th style="text-align: right; width: 11%;">ભરેલ વ્યાજ</th>
-                  <th style="text-align: right; width: 11%;">જમા (₹)</th>
-                  <th style="text-align: right; width: 12%;">બાકી મુદ્દલ</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHtml.length > 0 ? rowsHtml : `<tr><td colspan="8" style="text-align: center; padding: 24px; color: #94a3b8; font-style: italic;">કોઈ સભ્યની લોન ચાલુ નથી.</td></tr>`}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td style="text-align: left; color: #383644;">કુલ સરવાળો</td>
-                  <td style="text-align: center; color: #2563eb;">${grandShares}</td>
-                  <td style="text-align: right; color: #383644;">₹${grandLoan.toLocaleString('en-IN')}</td>
-                  <td style="text-align: right; color: #047857;">₹${grandChaluInt.toLocaleString('en-IN')}</td>
-                  <td style="text-align: right; color: #2563eb;">₹${grandNextInt.toLocaleString('en-IN')}</td>
-                  <td style="text-align: right; color: #7c2d12;">₹${grandPaidInt.toLocaleString('en-IN')}</td>
-                  <td style="text-align: right; color: #059669;">₹${grandPaid.toLocaleString('en-IN')}</td>
-                  <td style="text-align: right; color: #dc2626;">₹${grandBalance.toLocaleString('en-IN')}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-
-          <div class="footer-line">
-            <span>Report generated by NextGen</span>
-          </div>
-
-          <script>
-            window.onload = function() {
-              setTimeout(function() {
-                window.print();
-              }, 300);
-            };
-          <\/script>
-        </body>
-        </html>
-      `);
-      printWindow.document.close();
     };
 
     // Modal populate dropdown utilities
@@ -9656,19 +9938,27 @@
       }
 
       listEl.innerHTML = filteredUsers.map(u => {
-        const isAdmin = (u.role || '').toLowerCase() === 'admin';
+        const roleKey = normalizeUserRole(u.role);
+        const isAdmin = roleKey === 'admin';
+        const isViewOnly = roleKey === 'viewonlyadmin';
         const hasCustomPass = Boolean((u.password || '').trim());
         const isMasterAdmin = (u.id === 'u-admin' || u.phone === 'admin');
         const m = members.find(mem => mem.phone === u.phone || mem.id === u.memberId);
         const isActive = m ? m.status !== 'inactive' : true;
+        const badgeStyle = isAdmin
+          ? 'background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;'
+          : (isViewOnly
+            ? 'background: #fffbeb; color: #b45309; border: 1px solid #fde68a;'
+            : 'background: #f1f5f9; color: #475569;');
+        const badgeLabel = isAdmin ? 'ADMIN' : (isViewOnly ? 'VIEW-ONLY' : 'MEMBER');
 
         return `
           <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
             <div style="flex: 1; min-width: 0;">
               <div style="display: flex; align-items: center; gap: 6px;">
                 <strong style="font-size: 11px; color: ${isActive ? '#1e293b' : '#94a3b8'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${u.name || 'Unnamed'}</strong>
-                <span style="font-size: 8px; font-weight: 800; padding: 1px 5px; border-radius: 4px; ${isAdmin ? 'background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;' : 'background: #f1f5f9; color: #475569;'}">
-                  ${isAdmin ? 'ADMIN' : 'MEMBER'}
+                <span style="font-size: 8px; font-weight: 800; padding: 1px 5px; border-radius: 4px; ${badgeStyle}">
+                  ${badgeLabel}
                 </span>
                 ${!isActive ? `<span style="font-size: 7.5px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 0 4px; border-radius: 3px; font-weight: 800;">INACTIVE</span>` : ''}
               </div>
@@ -9685,9 +9975,11 @@
                 સુધારો
               </button>
               ${!isMasterAdmin ? `
-                <button type="button" onclick="toggleUserRole('${u.id}')" style="background: ${isAdmin ? '#fef2f2' : '#f0fdf4'}; color: ${isAdmin ? '#dc2626' : '#15803d'}; border: 1px solid ${isAdmin ? '#fecaca' : '#bbf7d0'}; padding: 4px 7px; border-radius: 5px; font-size: 8.5px; font-weight: 700; cursor: pointer;">
-                  ${isAdmin ? 'સભ્ય' : 'Admin'}
-                </button>
+                <select class="user-role-select" onchange="setUserRole('${u.id}', this.value)" style="background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 3px 4px; border-radius: 5px; font-size: 8.5px; font-weight: 700; cursor: pointer;">
+                  <option value="member" ${roleKey === 'member' ? 'selected' : ''}>Member</option>
+                  <option value="viewonlyadmin" ${roleKey === 'viewonlyadmin' ? 'selected' : ''}>View-Only</option>
+                  <option value="admin" ${roleKey === 'admin' ? 'selected' : ''}>Admin</option>
+                </select>
               ` : ''}
               <button type="button" onclick="editUserPasswordPrompt('${u.id}')" style="background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; padding: 4px 7px; border-radius: 5px; font-size: 8.5px; font-weight: 600; cursor: pointer;">
                 P/W
@@ -9698,23 +9990,42 @@
       }).join('');
     };
 
-    window.toggleUserRole = function(userId) {
+    window.setUserRole = function(userId, requestedRole) {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); renderUsersDirectory(); return; }
       syncUsersWithMembers();
       const u = users.find(user => user.id === userId);
       if (!u) return;
       if (u.id === 'u-admin' || u.phone === 'admin') {
         alert('મુખ્ય Administrator એકાઉન્ટનો રોલ બદલી શકાતો નથી!');
+        renderUsersDirectory();
         return;
       }
 
-      const newRole = (u.role || '').toLowerCase() === 'admin' ? 'member' : 'admin';
+      const newRole = normalizeUserRole(requestedRole);
+      const roleLabel = newRole === 'admin' ? 'ADMIN' : (newRole === 'viewonlyadmin' ? 'VIEW-ONLY ADMIN' : 'MEMBER');
       u.role = newRole;
       saveToLocalStorage(); // Instantly saves and triggers bg sync to Google Sheets Users tab!
+      if (currentAuthUser && currentAuthUser.userId === u.id) {
+        currentAuthUser.role = newRole;
+        localStorage.setItem('bcs_auth_user', JSON.stringify(currentAuthUser));
+        applyAuth();
+      }
       renderUsersDirectory();
-      alert(`${u.name} નો રોલ "${newRole.toUpperCase()}" કરવામાં આવ્યો છે અને ગૂગલ શીટમાં સિન્ક થઈ ગયો છે!`);
+      alert(`${u.name} નો રોલ "${roleLabel}" કરવામાં આવ્યો છે અને ગૂગલ શીટમાં સિન્ક થઈ ગયો છે!`);
+    };
+
+    window.toggleUserRole = function(userId) {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
+      syncUsersWithMembers();
+      const u = users.find(user => user.id === userId);
+      if (!u) return;
+      const cur = normalizeUserRole(u.role);
+      const next = cur === 'member' ? 'viewonlyadmin' : (cur === 'viewonlyadmin' ? 'admin' : 'member');
+      window.setUserRole(userId, next);
     };
 
     window.editUserPasswordPrompt = function(userId) {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       syncUsersWithMembers();
       const u = users.find(user => user.id === userId);
       if (!u) return;
@@ -9737,6 +10048,7 @@
     };
 
     window.openEditMemberModal = function(userId) {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       syncUsersWithMembers();
       const u = users.find(user => user.id === userId);
       if (!u) return;
@@ -9754,6 +10066,7 @@
 
     window.handleUpdateMemberFull = function(e) {
       if (e) e.preventDefault();
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       
       const userId = document.getElementById('edit-member-id').value;
       const newName = document.getElementById('edit-member-name').value.trim();
@@ -9972,6 +10285,7 @@
     };
 
     window.openEditLogModal = function(source, id) {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       const modal = document.getElementById('modal-edit-log-entry');
       if (!modal) return;
 
@@ -9998,6 +10312,7 @@
 
     window.handleSaveLogEntryEdit = function(e) {
       if (e && e.preventDefault) e.preventDefault();
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       const id = document.getElementById('edit-log-id').value;
       const memberName = document.getElementById('edit-log-member-name').value.trim();
       const date = document.getElementById('edit-log-date').value;
@@ -10266,6 +10581,7 @@
     }
 
     window.handleDeleteLogEntry = function() {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       const id = document.getElementById('edit-log-id').value;
       if (!confirm('શું તમે ખરેખર આ એન્ટ્રી કાઢી નાખવા માંગો છો? આનાથી સંબંધિત ખાતાઓ પર થયેલી અસર પણ રદ થશે.')) return;
 
@@ -10604,17 +10920,20 @@
 
     // Modal open listeners
     document.getElementById('btn-open-member-modal').addEventListener('click', () => {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       shareInputs = [''];
       renderShareFields();
       updateAddMemberSharePaymentLabels();
       openModal('modal-add-member');
     });
     document.getElementById('btn-open-share-modal').addEventListener('click', () => {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       renderAddShareModalOptions();
       updateAddSharePaymentLabels();
       openModal('modal-add-share');
     });
     document.getElementById('btn-open-disburse-modal').addEventListener('click', () => {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       document.getElementById('form-disburse').reset();
       window.handleLoanTypeSelect('regular');
       const picker = document.getElementById('disburse-date');
@@ -10622,6 +10941,7 @@
       openModal('modal-disburse');
     });
     document.getElementById('btn-open-repay-modal').addEventListener('click', () => {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       document.getElementById('form-repay').reset();
       const picker = document.getElementById('repay-date');
       picker.value = new Date().toISOString().split('T')[0];
@@ -10632,6 +10952,7 @@
     let unifiedType = 'income'; // 'income' or 'expense'
 
     window.openUnifiedTransactionModal = function() {
+      if (isViewOnlyAdmin()) { blockViewOnlyAction(); return; }
       // Set default type to income
       unifiedType = 'income';
       document.getElementById('unified-type-income-btn').classList.add('active');
@@ -13875,6 +14196,7 @@
     };
 
     window.openCrBsFieldEditor = function(fieldId) {
+      if (isViewOnlyAdmin()) return;
       const range = getCustomReportRange();
       const bs = computeDashboardBalanceSheet(range);
       const state = loadCrBsState();
